@@ -1,0 +1,20 @@
+{
+	"version": 1,
+	"map_name": "Preach",
+	"map_path": "map_files/Preach",
+	"map_file": "preach.dmm",
+	"shuttles": {
+		"cargo": "cargo_mixite_nova",
+		"ferry": "ferry_fancy",
+		"whiteship": "whiteship_meta",
+		"emergency": "emergency_meta"
+	},
+	"job_changes": {
+		"Cook": {
+			"additional_cqc_areas": [
+				"/area/station/service/bar",
+				"/area/station/commons/lounge"
+			]
+		}
+	}
+}
