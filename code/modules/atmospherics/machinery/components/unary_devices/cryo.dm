@@ -445,33 +445,34 @@
 	var/datum/gas_mixture/air1 = internal_connector.gas_connector.airs[1]
 
 	//check for workable conditions
-	if(!internal_connector.gas_connector.nodes[1] || !air1 || !air1.moles.len || air1.total_moles() < CRYO_MIN_GAS_MOLES) // Turn off if the machine won't work.
+	if(!internal_connector.gas_connector.nodes[1] || !air1 || air1.total_moles() < CRYO_MIN_GAS_MOLES) // Turn off if the machine won't work. // M13 EDIT - ZAUXMOS - ORIGINAL: if(!internal_connector.gas_connector.nodes[1] || !air1 || !air1.moles.len || air1.total_moles() < CRYO_MIN_GAS_MOLES) // Turn off if the machine won't work.
 		set_on(FALSE)
 		aas_config_announce(/datum/aas_config_entry/medical_cryo_announcements, list("EJECTING" = autoeject), src, list(broadcast_channel), "Insufficient Gas")
 		if(autoeject) // Eject if configured.
 			open_machine()
 		return PROCESS_KILL
+	var/air_temperature = air1.temperature // M13 EDIT ADDITION - ZAUXMOS
 
 	//take damage from high temperatures
-	if(air1.temperature > 2000)
-		take_damage(clamp((air1.temperature) / 200, 10, 20), BURN)
+	if(air_temperature > 2000)
+		take_damage(clamp(air_temperature / 200, 10, 20), BURN)
 
 	//adjust temperature of mob
 	if(!QDELETED(occupant))
 		var/mob/living/mob_occupant = occupant
 		var/cold_protection = 0
-		var/temperature_delta = air1.temperature - mob_occupant.bodytemperature // The only semi-realistic thing here: share temperature between the cell and the occupant.
+		var/temperature_delta = air_temperature - mob_occupant.bodytemperature // The only semi-realistic thing here: share temperature between the cell and the occupant. // M13 EDIT - ZAUXMOS - ORIGINAL: var/temperature_delta = air1.temperature - mob_occupant.bodytemperature // The only semi-realistic thing here: share temperature between the cell and the occupant.
 
 		if(ishuman(mob_occupant))
 			var/mob/living/carbon/human/H = mob_occupant
-			cold_protection = H.get_cold_protection(air1.temperature)
+			cold_protection = H.get_cold_protection(air_temperature) // M13 EDIT - ZAUXMOS - ORIGINAL: cold_protection = H.get_cold_protection(air1.temperature)
 
 		if(abs(temperature_delta) > 1)
 			var/air_heat_capacity = air1.heat_capacity()
 			var/heat = ((1 - cold_protection) * 0.1 + conduction_coefficient) * CALCULATE_CONDUCTION_ENERGY(temperature_delta, heat_capacity, air_heat_capacity)
 
 			mob_occupant.adjust_bodytemperature(heat / heat_capacity, TCMB)
-			air1.temperature = clamp(air1.temperature - heat / air_heat_capacity, TCMB, MAX_TEMPERATURE)
+			air1.set_temperature(clamp(air_temperature - heat / air_heat_capacity, TCMB, MAX_TEMPERATURE)) // M13 EDIT - ZAUXMOS - ORIGINAL: air1.temperature = clamp(air1.temperature - heat / air_heat_capacity, TCMB, MAX_TEMPERATURE)
 
 			//lets have the core temp match the body temp in humans
 			if(ishuman(mob_occupant))

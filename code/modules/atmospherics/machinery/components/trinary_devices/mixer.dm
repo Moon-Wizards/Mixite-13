@@ -21,7 +21,7 @@
 /obj/machinery/atmospherics/components/trinary/mixer/Initialize(mapload)
 	. = ..()
 	var/datum/gas_mixture/air3 = airs[3]
-	air3.volume = 300
+	air3.set_volume(300) // M13 EDIT - ZAUXMOS - ORIGINAL: air3.volume = 300
 	airs[3] = air3
 	register_context()
 
@@ -94,19 +94,21 @@
 
 	var/air1_moles = air1.total_moles()
 	var/air2_moles = air2.total_moles()
+	var/air1_temperature = air1.temperature
+	var/air2_temperature = air2.temperature
 
 	if(!node2_concentration)
-		if(air1.temperature <= 0)
+		if(air1_temperature <= 0) // M13 EDIT - ZAUXMOS - ORIGINAL: if(air1.temperature <= 0)
 			return
 		transfer_moles1 = min(transfer_moles1, air1_moles)
 		transfer_moles2 = 0
 	else if(!node1_concentration)
-		if(air2.temperature <= 0)
+		if(air2_temperature <= 0) // M13 EDIT - ZAUXMOS - ORIGINAL: if(air2.temperature <= 0)
 			return
 		transfer_moles2 = min(transfer_moles2, air2_moles)
 		transfer_moles1 = 0
 	else
-		if(air1.temperature <= 0 || air2.temperature <= 0)
+		if(air1_temperature <= 0 || air2_temperature <= 0) // M13 EDIT - ZAUXMOS - ORIGINAL: if(air1.temperature <= 0 || air2.temperature <= 0)
 			return
 		if((transfer_moles2 <= 0) || (transfer_moles1 <= 0))
 			return

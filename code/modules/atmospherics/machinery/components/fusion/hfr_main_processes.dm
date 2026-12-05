@@ -369,20 +369,22 @@
 	//Modifies the internal_fusion temperature with the amount of heat output
 	var/temperature_modifier = selected_fuel.temperature_change_multiplier
 	if(internal_fusion.temperature <= FUSION_MAXIMUM_TEMPERATURE * temperature_modifier)
-		internal_fusion.temperature = clamp(
+		// M13 EDIT ADDITION START
+		internal_fusion.set_temperature(clamp(
 			internal_fusion.temperature + heat_output * seconds_per_tick,
+			// M13 EDIT ADDITION END
 			TCMB,
 			FUSION_MAXIMUM_TEMPERATURE * temperature_modifier,
-		)
+		)) // M13 EDIT - ZAUXMOS - ORIGINAL: )
 	else
-		internal_fusion.temperature -= heat_limiter_modifier * 0.01 * seconds_per_tick
+		internal_fusion.set_temperature(internal_fusion.temperature - (heat_limiter_modifier * 0.01 * seconds_per_tick)) // M13 EDIT - ZAUXMOS - ORIGINAL: internal_fusion.temperature -= heat_limiter_modifier * 0.01 * seconds_per_tick
 
 	//heat up and output what's in the internal_output into the linked_output port
 	if(internal_output.total_moles() > 0)
 		if(moderator_internal.total_moles() > 0)
-			internal_output.temperature = moderator_internal.temperature * HIGH_EFFICIENCY_CONDUCTIVITY
+			internal_output.set_temperature(moderator_internal.temperature * HIGH_EFFICIENCY_CONDUCTIVITY) // M13 EDIT - ZAUXMOS - ORIGINAL: internal_output.temperature = moderator_internal.temperature * HIGH_EFFICIENCY_CONDUCTIVITY
 		else
-			internal_output.temperature = internal_fusion.temperature * METALLIC_VOID_CONDUCTIVITY
+			internal_output.set_temperature(internal_fusion.temperature * METALLIC_VOID_CONDUCTIVITY) // M13 EDIT - ZAUXMOS - ORIGINAL: internal_output.temperature = internal_fusion.temperature * METALLIC_VOID_CONDUCTIVITY
 		linked_output.airs[1].merge(internal_output)
 
 	evaporate_moderator(seconds_per_tick)
@@ -526,8 +528,10 @@
 		//Modifies the moderator_internal temperature based on energy conduction and also the fusion by the same amount
 		var/fusion_temperature_delta = internal_fusion.temperature - moderator_internal.temperature
 		var/fusion_heat_amount = (1 - (1 - METALLIC_VOID_CONDUCTIVITY) ** seconds_per_tick) * fusion_temperature_delta * (internal_fusion.heat_capacity() * moderator_internal.heat_capacity() / (internal_fusion.heat_capacity() + moderator_internal.heat_capacity()))
-		internal_fusion.temperature = max(internal_fusion.temperature - fusion_heat_amount / internal_fusion.heat_capacity(), TCMB)
-		moderator_internal.temperature = max(moderator_internal.temperature + fusion_heat_amount / moderator_internal.heat_capacity(), TCMB)
+		// M13 EDIT ADDITION START
+		internal_fusion.set_temperature(max(internal_fusion.temperature - fusion_heat_amount / internal_fusion.heat_capacity(), TCMB)) // M13 EDIT - ZAUXMOS - ORIGINAL: internal_fusion.temperature = max(internal_fusion.temperature - fusion_heat_amount / internal_fusion.heat_capacity(), TCMB)
+		moderator_internal.set_temperature(max(moderator_internal.temperature + fusion_heat_amount / moderator_internal.heat_capacity(), TCMB)) // M13 EDIT - ZAUXMOS - ORIGINAL: moderator_internal.temperature = max(moderator_internal.temperature + fusion_heat_amount / moderator_internal.heat_capacity(), TCMB)
+		// M13 EDIT ADDITION END
 
 	if(airs[1].total_moles() * 0.05 <= MINIMUM_MOLE_COUNT)
 		return
@@ -537,14 +541,18 @@
 	if(moderator_internal.total_moles() > 0)
 		var/coolant_temperature_delta = cooling_remove.temperature - moderator_internal.temperature
 		var/cooling_heat_amount = (1 - (1 - HIGH_EFFICIENCY_CONDUCTIVITY) ** seconds_per_tick) * coolant_temperature_delta * (cooling_remove.heat_capacity() * moderator_internal.heat_capacity() / (cooling_remove.heat_capacity() + moderator_internal.heat_capacity()))
-		cooling_remove.temperature = max(cooling_remove.temperature - cooling_heat_amount / cooling_remove.heat_capacity(), TCMB)
-		moderator_internal.temperature = max(moderator_internal.temperature + cooling_heat_amount / moderator_internal.heat_capacity(), TCMB)
+		// M13 EDIT ADDITION START
+		cooling_remove.set_temperature(max(cooling_remove.temperature - cooling_heat_amount / cooling_remove.heat_capacity(), TCMB)) // M13 EDIT - ZAUXMOS - ORIGINAL: cooling_remove.temperature = max(cooling_remove.temperature - cooling_heat_amount / cooling_remove.heat_capacity(), TCMB)
+		moderator_internal.set_temperature(max(moderator_internal.temperature + cooling_heat_amount / moderator_internal.heat_capacity(), TCMB)) // M13 EDIT - ZAUXMOS - ORIGINAL: moderator_internal.temperature = max(moderator_internal.temperature + cooling_heat_amount / moderator_internal.heat_capacity(), TCMB)
+		// M13 EDIT ADDITION END
 
 	else if(internal_fusion.total_moles() > 0)
 		var/coolant_temperature_delta = cooling_remove.temperature - internal_fusion.temperature
 		var/cooling_heat_amount = (1 - (1 - METALLIC_VOID_CONDUCTIVITY) ** seconds_per_tick) * coolant_temperature_delta * (cooling_remove.heat_capacity() * internal_fusion.heat_capacity() / (cooling_remove.heat_capacity() + internal_fusion.heat_capacity()))
-		cooling_remove.temperature = max(cooling_remove.temperature - cooling_heat_amount / cooling_remove.heat_capacity(), TCMB)
-		internal_fusion.temperature = max(internal_fusion.temperature + cooling_heat_amount / internal_fusion.heat_capacity(), TCMB)
+		// M13 EDIT ADDITION START
+		cooling_remove.set_temperature(max(cooling_remove.temperature - cooling_heat_amount / cooling_remove.heat_capacity(), TCMB)) // M13 EDIT - ZAUXMOS - ORIGINAL: cooling_remove.temperature = max(cooling_remove.temperature - cooling_heat_amount / cooling_remove.heat_capacity(), TCMB)
+		internal_fusion.set_temperature(max(internal_fusion.temperature + cooling_heat_amount / internal_fusion.heat_capacity(), TCMB)) // M13 EDIT - ZAUXMOS - ORIGINAL: internal_fusion.temperature = max(internal_fusion.temperature + cooling_heat_amount / internal_fusion.heat_capacity(), TCMB)
+		// M13 EDIT ADDITION END
 	cooling_port.merge(cooling_remove)
 
 /obj/machinery/atmospherics/components/unary/hypertorus/core/proc/inject_from_side_components(seconds_per_tick)

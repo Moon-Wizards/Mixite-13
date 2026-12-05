@@ -114,7 +114,7 @@
 		AddComponent(/datum/component/container_item/tank_holder, tank_holder_icon_state)
 
 	air_contents = new(volume) //liters
-	air_contents.temperature = T20C
+	air_contents.set_temperature(T20C) // M13 EDIT - ZAUXMOS - ORIGINAL: air_contents.temperature = T20C
 
 	populate_gas()
 

@@ -58,17 +58,36 @@
 
 /turf/open/Initialize(mapload)
 	if(!blocks_air)
+		/* // M13 EDIT REMOVAL START - ZAUXMOS
 		air = create_gas_mixture()
 		if(planetary_atmos)
 			if(!SSair.planetary[initial_gas_mix])
 				var/datum/gas_mixture/immutable/planetary/mix = new
 				mix.parse_string_immutable(initial_gas_mix)
 				SSair.planetary[initial_gas_mix] = mix
+		*/ // M13 EDIT REMOVAL END
+		// M13 EDIT ADDITION START - ZAUXMOS
+		// space turfs share one immutable mixture; keep the legacy planetary cache too.
+		if(istype(src, /turf/open/space))
+			var/turf/open/space/space_turf = src
+			space_turf.ensure_air_ref()
+		else
+			air = create_gas_mixture()
+			if(planetary_atmos && !SSair.planetary[initial_gas_mix])
+				SSair.planetary[initial_gas_mix] = create_gas_mixture()
+			// 1 = planetary, 2 = regular open turf.
+			update_air_ref(planetary_atmos ? 1 : 2)
+		// M13 EDIT ADDITION END
 	return ..()
 
 /turf/open/Destroy()
 	if(active_hotspot)
 		QDEL_NULL(active_hotspot)
+	// M13 EDIT ADDITION START - ZAUXMOS
+	// drop the turf from the auxmos graph
+	if(!GLOB.auxtools_atmos_shutting_down)
+		update_air_ref(-1)
+	// M13 EDIT ADDITION END
 	// Adds the adjacent turfs to the current atmos processing
 	for(var/near_turf in atmos_adjacent_turfs)
 		SSair.add_to_active(near_turf)
@@ -84,7 +103,7 @@
 	//acounts for changes in temperature
 	var/turf/parent = parent_type
 	if(temperature != initial(temperature) || temperature != initial(parent.temperature))
-		mix.temperature = temperature
+		mix.set_temperature(temperature) // M13 EDIT - ZAUXMOS - ORIGINAL: mix.temperature = temperature
 
 	return mix
 
@@ -118,6 +137,10 @@
 
 /turf/open/return_air()
 	RETURN_TYPE(/datum/gas_mixture)
+	// M13 EDIT ADDITION START - ZAUXMOS
+	if(air)
+		air.refresh_mirror()
+	// M13 EDIT ADDITION END
 	return air
 
 /turf/open/return_analyzable_air()
@@ -173,6 +196,7 @@
 			src.atmos_overlay_types = null
 		return
 
+	air.refresh_mirror() // M13 EDIT ADDITION - ZAUXMOS
 	var/list/moles = air.moles
 	var/list/new_overlay_types
 	GAS_OVERLAYS(moles, new_overlay_types, src)
@@ -381,13 +405,23 @@
 		pressure_difference = difference
 
 /turf/open/proc/high_pressure_movements()
+	// M13 EDIT ADDITION START - ZAUXMOS
+	if(blocks_air)
+		return
+	var/multiplier = 1
+	if(locate(/obj/structure/rack) in src)
+		multiplier *= 0.1
+	else if(locate(/obj/structure/table) in src)
+		multiplier *= 0.2
+	display_space_wind()
+	// M13 EDIT ADDITION END
 	var/atom/movable/moving_atom
 	for(var/thing in src)
 		moving_atom = thing
 		if (moving_atom.last_high_pressure_movement_air_cycle < SSair.times_fired)
-			if (!moving_atom.anchored && !moving_atom.pulledby)
-				moving_atom.experience_pressure_difference(pressure_difference, pressure_direction)
-			else
+			if (!moving_atom.anchored && !moving_atom.pulledby && (moving_atom.flags_1 & INITIALIZED_1) && !QDELETED(moving_atom)) // M13 EDIT - ZAUXMOS - ORIGINAL: if (!moving_atom.anchored && !moving_atom.pulledby)
+				moving_atom.experience_pressure_difference(pressure_difference * multiplier, pressure_direction, 0, pressure_specific_target) // M13 EDIT - ZAUXMOS - ORIGINAL: moving_atom.experience_pressure_difference(pressure_difference, pressure_direction)
+			else if(!QDELETED(moving_atom)) // M13 EDIT - ZAUXMOS - ORIGINAL: else
 				SEND_SIGNAL(moving_atom, COMSIG_MOVABLE_RESISTED_SPACEWIND, pressure_difference, pressure_direction)
 
 /atom/movable
@@ -395,7 +429,7 @@
 	var/pressure_resistance = 10
 	var/last_high_pressure_movement_air_cycle = 0
 
-/atom/movable/proc/experience_pressure_difference(pressure_difference, direction, pressure_resistance_prob_delta = 0)
+/atom/movable/proc/experience_pressure_difference(pressure_difference, direction, pressure_resistance_prob_delta = 0, throw_target) // M13 EDIT - ZAUXMOS - ORIGINAL: /atom/movable/proc/experience_pressure_difference(pressure_difference, direction, pressure_resistance_prob_delta = 0)
 	set waitfor = FALSE
 	if(SEND_SIGNAL(src, COMSIG_ATOM_PRE_PRESSURE_PUSH) & COMSIG_ATOM_BLOCKS_PRESSURE)
 		return
@@ -407,7 +441,22 @@
 		move_prob = (pressure_difference / pressure_resistance * PROBABILITY_BASE_PRECENT) - PROBABILITY_OFFSET
 	move_prob += pressure_resistance_prob_delta
 	if (move_prob > PROBABILITY_OFFSET && prob(move_prob) && (move_resist != INFINITY) && (!anchored && (max_force >= (move_resist * MOVE_FORCE_PUSH_RATIO))) || (anchored && (max_force >= (move_resist * MOVE_FORCE_FORCEPUSH_RATIO))))
-		step(src, direction)
+		// M13 EDIT ADDITION START - ZAUXMOS
+		// shiptest-style hard wallslam for extreme decompression.
+		var/move_force = max_force * clamp(move_prob, 0, 100) / 100
+		if(ismob(src))
+			var/mob/moving_mob = src
+			if(moving_mob.mob_negates_gravity())
+				move_force = 0
+		if(move_force > 6000)
+			var/turf/throw_turf = get_ranged_target_turf(get_turf(src), direction, round(move_force / 2000))
+			if(throw_target && (get_dir(src, throw_target) & direction))
+				throw_turf = get_turf(throw_target)
+			var/throw_speed = clamp(round(move_force / 3000), 1, 10)
+			throw_at(throw_turf, max(round(move_force / 3000), throw_speed), throw_speed, quickstart = FALSE)
+		else if(move_force > 0)
+			step(src, direction)
+		// M13 EDIT ADDITION END
 		last_high_pressure_movement_air_cycle = SSair.times_fired
 
 ///////////////////////////EXCITED GROUPS/////////////////////////////
@@ -503,7 +552,7 @@
 			shared_cached_moles[gas_id] += amount
 
 	if(!imumutable_in_group)
-		shared_mix.temperature = energy / heat_cap
+		shared_mix.set_temperature(energy / heat_cap) // M13 EDIT - ZAUXMOS - ORIGINAL: shared_mix.temperature = energy / heat_cap
 		for(var/gas_id in shared_cached_moles)
 			shared_cached_moles[gas_id] /= turflen
 		shared_mix.garbage_collect()

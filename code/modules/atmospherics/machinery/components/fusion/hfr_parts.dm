@@ -375,7 +375,7 @@
 		if("cooling_volume")
 			var/cooling_volume = text2num(params["cooling_volume"])
 			if(cooling_volume != null)
-				connected_core.airs[1].volume = clamp(cooling_volume, 50, 2000)
+				connected_core.airs[1].set_volume(clamp(cooling_volume, 50, 2000)) // M13 EDIT - ZAUXMOS - ORIGINAL: connected_core.airs[1].volume = clamp(cooling_volume, 50, 2000)
 				. = TRUE
 
 /obj/machinery/hypertorus/corner

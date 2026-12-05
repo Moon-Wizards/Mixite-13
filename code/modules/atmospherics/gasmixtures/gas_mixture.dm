@@ -1,3 +1,4 @@
+// the storage and proc implementations live in modular_zmixite/modules/zauxmos/code/gas_mixture.dm now!!!
 /*
 What are the archived variables for?
 Calculations are done using the archived variables with the results merged into the regular variables.
@@ -30,6 +31,7 @@ GLOBAL_LIST_INIT(meta_gas_info, meta_gas_list()) //see ATMOSPHERICS/gas_types.dm
 	/// I am sorry
 	var/pipeline_cycle = -1
 
+/* // M13 REMOVAL START
 /datum/gas_mixture/New(volume)
 	moles = list()
 	moles_archive = list()
@@ -849,3 +851,4 @@ GLOBAL_LIST_INIT(meta_gas_info, meta_gas_list()) //see ATMOSPHERICS/gas_types.dm
 		if(boundaries && boundaries[1] > 0)
 			return FALSE
 	return TRUE
+*/ // M13 REMOVAL END

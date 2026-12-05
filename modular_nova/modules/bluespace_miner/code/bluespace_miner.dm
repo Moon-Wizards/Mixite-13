@@ -194,12 +194,12 @@
 	// Generate all the waste gas
 	var/datum/gas_mixture/merger = new
 	merger.assert_gas(/datum/gas/carbon_dioxide)
-	merger.moles[/datum/gas/carbon_dioxide] = MOLES_CELLSTANDARD
+	merger.set_moles(/datum/gas/carbon_dioxide, MOLES_CELLSTANDARD) // M13 EDIT - ZAUXMOS - ORIGINAL: merger.moles[/datum/gas/carbon_dioxide] = MOLES_CELLSTANDARD
 	if(obj_flags & EMAGGED)
 		merger.assert_gas(/datum/gas/tritium)
-		merger.moles[/datum/gas/tritium] = MOLES_CELLSTANDARD
+		merger.set_moles(/datum/gas/tritium, MOLES_CELLSTANDARD) // M13 EDIT - ZAUXMOS - ORIGINAL: merger.moles[/datum/gas/tritium] = MOLES_CELLSTANDARD
 
-	merger.temperature = (T20C + gas_temp)
+	merger.set_temperature((T20C + gas_temp)) // M13 EDIT - ZAUXMOS - ORIGINAL: merger.temperature = (T20C + gas_temp)
 	var/turf/src_turf = get_turf(src)
 	src_turf.assume_air(merger)
 	// Finally spawn the mats

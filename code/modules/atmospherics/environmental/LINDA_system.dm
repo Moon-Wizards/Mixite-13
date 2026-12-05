@@ -95,17 +95,20 @@
 		// (direction & (UP | DOWN)) is just "is this vertical" by the by
 		if(canpass && CANATMOSPASS(current_turf, src, (direction & (UP|DOWN))) && !(blocks_air || current_turf.blocks_air))
 			LAZYINITLIST(current_turf.atmos_adjacent_turfs)
-			atmos_adjacent_turfs[current_turf] = TRUE
-			current_turf.atmos_adjacent_turfs[src] = TRUE
+			var/adjacency_flags = src.auxtools_adjacency_flags(current_turf)
+			atmos_adjacent_turfs[current_turf] = adjacency_flags
+			current_turf.atmos_adjacent_turfs[src] = adjacency_flags
 		else
 			atmos_adjacent_turfs -= current_turf
 			if (current_turf.atmos_adjacent_turfs)
 				current_turf.atmos_adjacent_turfs -= src
 			UNSETEMPTY(current_turf.atmos_adjacent_turfs)
+		current_turf.__update_auxtools_turf_adjacency_info() // M13 EDIT ADDITION - ZAUXMOS
 		SEND_SIGNAL(current_turf, COMSIG_TURF_CALCULATED_ADJACENT_ATMOS)
 
 	UNSETEMPTY(atmos_adjacent_turfs)
 	src.atmos_adjacent_turfs = atmos_adjacent_turfs
+	src.__update_auxtools_turf_adjacency_info() // M13 EDIT ADDITION - ZAUXMOS
 	SEND_SIGNAL(src, COMSIG_TURF_CALCULATED_ADJACENT_ATMOS)
 
 /turf/proc/immediate_calculate_adjacent_turfs()
@@ -117,21 +120,30 @@
 		if(!isopenturf(current_turf)) // not interested in you brother
 			continue
 
+		// M13 EDIT ADDITION START - ZAUXMOS
+		if(isspaceturf(current_turf) && !current_turf.air)
+			var/turf/open/space/space_turf = current_turf
+			space_turf.ensure_air_ref()
+		// M13 EDIT ADDITION END
+
 		//Can you and me form a deeper relationship, or is this just a passing wind
 		// (direction & (UP | DOWN)) is just "is this vertical" by the by
 		if(canpass && CANATMOSPASS(current_turf, src, (direction & (UP|DOWN))) && current_turf.air)
 			LAZYINITLIST(current_turf.atmos_adjacent_turfs)
-			atmos_adjacent_turfs[current_turf] = TRUE
-			current_turf.atmos_adjacent_turfs[src] = TRUE
+			var/adjacency_flags = src.auxtools_adjacency_flags(current_turf)
+			atmos_adjacent_turfs[current_turf] = adjacency_flags
+			current_turf.atmos_adjacent_turfs[src] = adjacency_flags
 		else
 			atmos_adjacent_turfs -= current_turf
 			if (current_turf.atmos_adjacent_turfs)
 				current_turf.atmos_adjacent_turfs -= src
 			UNSETEMPTY(current_turf.atmos_adjacent_turfs)
+		current_turf.__update_auxtools_turf_adjacency_info() // M13 EDIT ADDITION - ZAUXMOS
 		SEND_SIGNAL(current_turf, COMSIG_TURF_CALCULATED_ADJACENT_ATMOS)
 
 	UNSETEMPTY(atmos_adjacent_turfs)
 	src.atmos_adjacent_turfs = atmos_adjacent_turfs
+	src.__update_auxtools_turf_adjacency_info() // M13 EDIT ADDITION - ZAUXMOS
 	SEND_SIGNAL(src, COMSIG_TURF_CALCULATED_ADJACENT_ATMOS)
 
 	update_adjacent_pollutants() //NOVA EDIT ADDITION //Atmos adjacency could unlock/block adjacent pollutants, this is dirty flags anyway so its fine having it here

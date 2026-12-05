@@ -214,7 +214,7 @@
 
 /// Calculates the effective bounds information for the given turf. Returns a list of the information, or null if not applicable.
 /datum/turf_reservation/proc/calculate_turf_bounds_information(turf/target)
-	for(var/z_idx in 1 to z_size)
+	for(var/z_idx in 1 to min(length(bottom_left_turfs), length(top_right_turfs))) // M13 EDIT - ZAUXMOS - ORIGINAL: for(var/z_idx in 1 to z_size)
 		var/turf/bottom_left = bottom_left_turfs[z_idx]
 		var/turf/top_right = top_right_turfs[z_idx]
 		var/bl_x = bottom_left.x
@@ -249,7 +249,7 @@
 
 	var/z_idx = bounds_info["z_idx"]
 	// check what z level, if its the max, then there is no turf below
-	if(z_idx == z_size)
+	if(z_idx >= min(length(bottom_left_turfs), length(top_right_turfs))) // M13 EDIT - ZAUXMOS - ORIGINAL: if(z_idx == z_size)
 		return null
 
 	var/offset_x = bounds_info["offset_x"]
@@ -265,7 +265,7 @@
 
 	var/z_idx = bounds_info["z_idx"]
 	// check what z level, if its the min, then there is no turf above
-	if(z_idx == 1)
+	if(z_idx <= 1 || z_idx > min(length(bottom_left_turfs), length(top_right_turfs))) // M13 EDIT - ZAUXMOS - ORIGINAL: if(z_idx == 1)
 		return null
 
 	var/offset_x = bounds_info["offset_x"]

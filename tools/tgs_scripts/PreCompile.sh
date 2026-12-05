@@ -83,6 +83,29 @@ env PKG_CONFIG_ALLOW_CROSS=1 ~/.cargo/bin/cargo build --ignore-rust-version --re
 cp -f target/i686-unknown-linux-gnu/release/libdreamluau.so "$1/libdreamluau.so"
 cd ..
 
+# update auxmos
+if [ ! -d "auxmos" ]; then
+	echo "Cloning auxmos..."
+	git clone "$AUXMOS_REPO"
+	cd auxmos
+	~/.cargo/bin/rustup target add i686-unknown-linux-gnu
+	cd ..
+else
+	echo "Fetching auxmos..."
+	cd auxmos
+	git remote set-url origin "$AUXMOS_REPO"
+	git fetch
+	~/.cargo/bin/rustup target add i686-unknown-linux-gnu
+	cd ..
+fi
+
+echo "Deploying auxmos..."
+cd auxmos
+git checkout "$AUXMOS_VERSION"
+env PKG_CONFIG_ALLOW_CROSS=1 RUSTFLAGS="-C target-cpu=native" ~/.cargo/bin/cargo build --release --target=i686-unknown-linux-gnu --features "citadel_reactions,katmos"
+mv target/i686-unknown-linux-gnu/release/libauxmos.so "$1/libauxmos.so"
+cd ..
+
 # compile tgui
 echo "Compiling tgui..."
 cd "$1"

@@ -158,7 +158,8 @@
 	if (target)
 		var/datum/gas_mixture/pipe_air = target.return_air()
 		if(pipe_air)
-			. = "The pressure gauge reads [round(pipe_air.return_pressure(), 0.01)] kPa; [round(pipe_air.temperature,0.01)] K ([round(pipe_air.temperature-T0C,0.01)]&deg;C)."
+			var/temperature = pipe_air.temperature
+			. = "The pressure gauge reads [round(pipe_air.return_pressure(), 0.01)] kPa; [round(temperature,0.01)] K ([round(temperature-T0C,0.01)]&deg;C)."
 		else
 			. = "The sensor error light is blinking."
 	else

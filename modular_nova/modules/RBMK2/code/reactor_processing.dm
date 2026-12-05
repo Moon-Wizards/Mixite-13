@@ -64,13 +64,17 @@
 		if(our_heat_capacity > 0)
 			var/temperature_mod = last_power_generation >= max_power_generation ? 4 : 1
 			consumed_mix.assert_gas(/datum/gas/goblin)
-			consumed_mix.moles[/datum/gas/goblin] += last_tritium_consumption*goblin_multiplier * seconds_per_tick * 0.5
-			consumed_mix.temperature += (temperature_mod-rand())*8 + (16000/our_heat_capacity)*(overclocked ? 2 : 1)*power_efficiency*temperature_mod*0.5*(1/(vent_pressure/200))*seconds_per_tick*0.5
-			consumed_mix.temperature = clamp(consumed_mix.temperature, 5, 0xFFFFFF)
+			// M13 EDIT ADDITION START
+			consumed_mix.adjust_moles(/datum/gas/goblin, last_tritium_consumption*goblin_multiplier * seconds_per_tick * 0.5)
+			consumed_mix.set_temperature(consumed_mix.temperature + ((temperature_mod-rand())*8 + (16000/our_heat_capacity)*(overclocked ? 2 : 1)*power_efficiency*temperature_mod*0.5*(1/(vent_pressure/200))*seconds_per_tick*0.5))
+			consumed_mix.set_temperature(clamp(consumed_mix.temperature, 5, 0xFFFFFF)) // M13 EDIT - ZAUXMOS - ORIGINAL: consumed_mix.temperature = clamp(consumed_mix.temperature, 5, 0xFFFFFF)
+			// M13 EDIT ADDITION END
 
 		if(rod_mix_pressure >= stored_rod.pressure_limit*(1 + rand()*0.25)) //Pressure friction penalty.
-			rod_mix.temperature += (min(rod_mix_pressure/stored_rod.pressure_limit, 4) - 1) * (3/rod_mix_heat_capacity)*seconds_per_tick*0.5
-			rod_mix.temperature = clamp(rod_mix.temperature, 5, 0xFFFFFF)
+			// M13 EDIT ADDITION START
+			rod_mix.set_temperature(rod_mix.temperature + ((min(rod_mix_pressure/stored_rod.pressure_limit, 4) - 1) * (3/rod_mix_heat_capacity)*seconds_per_tick*0.5))
+			rod_mix.set_temperature(clamp(rod_mix.temperature, 5, 0xFFFFFF)) // M13 EDIT - ZAUXMOS - ORIGINAL: rod_mix.temperature = clamp(rod_mix.temperature, 5, 0xFFFFFF)
+			// M13 EDIT ADDITION END
 	else
 		toggle_active(desired_state = FALSE)
 
@@ -125,8 +129,10 @@
 		var/datum/gas_mixture/rod_mix = stored_rod.air_contents
 		var/rod_mix_heat_capacity = rod_mix.heat_capacity()
 		if(rod_mix_heat_capacity > 0)
-			rod_mix.temperature += (rod_mix.temperature*0.02*rand() + (8000/rod_mix_heat_capacity)*(overclocked ? 2 : 1))*meltdown_multiplier //It's... it's not shutting down!
-			rod_mix.temperature = clamp(rod_mix.temperature, 5, 0xFFFFFF)
+			// M13 EDIT ADDITION START
+			rod_mix.set_temperature(rod_mix.temperature + ((rod_mix.temperature*0.02*rand() + (8000/rod_mix_heat_capacity)*(overclocked ? 2 : 1))*meltdown_multiplier)) // M13 EDIT - ZAUXMOS - ORIGINAL: rod_mix.temperature += (rod_mix.temperature*0.02*rand() + (8000/rod_mix_heat_capacity)*(overclocked ? 2 : 1))*meltdown_multiplier //It's... it's not shutting down!
+			rod_mix.set_temperature(clamp(rod_mix.temperature, 5, 0xFFFFFF)) // M13 EDIT - ZAUXMOS - ORIGINAL: rod_mix.temperature = clamp(rod_mix.temperature, 5, 0xFFFFFF)
+			// M13 EDIT ADDITION END
 		var/ionize_air_amount = min( (0.5 + rod_mix.temperature/2000) * meltdown_multiplier, 5) //For every 2000 kelvin. Capped at 5 tiles.
 		var/ionize_air_range = ceil(ionize_air_amount)
 		var/total_ion_amount = 0
@@ -144,7 +150,7 @@
 			if(oxygen_removed_mix && oxygen_removed_mix.moles[/datum/gas/oxygen] > 0)
 				var/ion_amount = oxygen_removed_mix.moles[/datum/gas/oxygen] * 0.25
 				ion_turf_mix.assert_gas(/datum/gas/tritium)
-				ion_turf_mix.moles[/datum/gas/tritium] += ion_amount
+				ion_turf_mix.adjust_moles(/datum/gas/tritium, ion_amount) // M13 EDIT - ZAUXMOS - ORIGINAL: ion_turf_mix.moles[/datum/gas/tritium] += ion_amount
 				total_ion_amount += ion_amount
 
 		var/ionization_amount_ratio = total_ion_amount/ionize_air_amount

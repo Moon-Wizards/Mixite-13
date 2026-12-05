@@ -32,7 +32,7 @@
 /obj/item/mecha_parts/mecha_equipment/air_tank/Initialize(mapload)
 	. = ..()
 	internal_tank = new(src)
-	internal_tank.air_contents.volume = volume
+	internal_tank.air_contents.set_volume(volume) // M13 EDIT - ZAUXMOS - ORIGINAL: internal_tank.air_contents.volume = volume
 	internal_tank.maximum_pressure = maximum_pressure
 	if(start_full)
 		internal_tank.air_contents.set_temperature(T20C)

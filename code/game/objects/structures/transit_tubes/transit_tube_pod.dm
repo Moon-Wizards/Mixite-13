@@ -16,7 +16,7 @@
 	. = ..()
 	var/list/new_gases = list(/datum/gas/oxygen = MOLES_O2STANDARD, /datum/gas/nitrogen = MOLES_N2STANDARD)
 	air_contents.adjust_multiple_gases(new_gases)
-	air_contents.temperature = T20C
+	air_contents.set_temperature(T20C) // M13 EDIT - ZAUXMOS - ORIGINAL: air_contents.temperature = T20C
 
 /obj/structure/transit_tube_pod/Destroy()
 	empty_pod()

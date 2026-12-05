@@ -126,8 +126,10 @@
 		can_unwrench = FALSE
 	var/datum/gas_mixture/distro_air = airs[1]
 	var/datum/gas_mixture/waste_air = airs[2]
-	distro_air.volume = 1000
-	waste_air.volume = 1000
+	// M13 EDIT ADDITION START
+	distro_air.set_volume(1000)
+	waste_air.set_volume(1000)
+	// M13 EDIT ADDITION END
 
 /obj/machinery/atmospherics/components/unary/airlock_pump/post_machine_initialize()
 	. = ..()
@@ -227,7 +229,8 @@
 	var/datum/pipeline/distro_pipe = parents[1]
 	var/datum/gas_mixture/distro_air = airs[1]
 	var/datum/gas_mixture/tile_air = tile.return_air()
-	var/transfer_moles = (volume_rate / tile_air.volume) * (pressure_delta * tile_air.volume) / (distro_air.temperature * R_IDEAL_GAS_EQUATION)
+	var/tile_volume = tile_air.volume
+	var/transfer_moles = (volume_rate / tile_volume) * (pressure_delta * tile_volume) / (distro_air.temperature * R_IDEAL_GAS_EQUATION)
 	moles = min(moles, transfer_moles)
 
 	var/datum/gas_mixture/removed_air = distro_air.remove(moles)
