@@ -50,7 +50,7 @@ Writes must go through `set_moles()`, `adjust_moles()`, `set_temperature()` and 
 
 - `code/__DEFINES/subsystems.dm`: `SSAIR_EQUALIZE`, `SSAIR_FINALIZE_TURFS`.
 - `code/__DEFINES/~zmixite_defines/auxmos.dm`: `AUXMOS`.
-- `code/__DEFINES/atmospherics/atmos_piping.dm`: `TANK_DEFAULT_RELEASE_PRESSURE` raised to 17.
+- `code/__DEFINES/atmospherics/atmos_piping.dm`: `TANK_DEFAULT_RELEASE_PRESSURE` raised to 17, `TANK_PLASMAMAN_RELEASE_PRESSURE` raised to 5.
 
 ### Included files that are not contained in this module:
 
