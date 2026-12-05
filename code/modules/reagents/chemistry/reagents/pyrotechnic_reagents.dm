@@ -504,7 +504,7 @@
 	if(hotspot && !isspaceturf(exposed_turf) && exposed_turf.air)
 		var/datum/gas_mixture/air = exposed_turf.air
 		if(air.temperature > T20C)
-			air.temperature = max(air.temperature/2,T20C)
+			air.set_temperature(max(air.temperature/2,T20C)) // M13 EDIT - ZAUXMOS - ORIGINAL: air.temperature = max(air.temperature/2,T20C)
 		air.react(src)
 		qdel(hotspot)
 

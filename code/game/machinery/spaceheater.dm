@@ -172,8 +172,8 @@
 
 	for(var/turf/open/turf in turfs)
 		var/datum/gas_mixture/turf_gasmix = turf.return_air()
-		turf_gasmix.temperature += delta_energy / turf_gasmix.heat_capacity()
-		air_update_turf(FALSE, FALSE)
+		turf_gasmix.set_temperature(turf_gasmix.temperature + delta_energy / turf_gasmix.heat_capacity()) // M13 EDIT - ZAUXMOS - ORIGINAL: turf_gasmix.temperature += delta_energy / turf_gasmix.heat_capacity()
+		turf.air_update_turf(FALSE, FALSE) // M13 EDIT - ZAUXMOS - ORIGINAL: air_update_turf(FALSE, FALSE)
 	cell.use((required_energy * length(turfs)) / efficiency, force = TRUE)
 
 /obj/machinery/space_heater/RefreshParts()

@@ -589,7 +589,7 @@
 		if(cabin_air && cabin_sealed && cabin_air.return_volume()>0)
 			if(cabin_air.return_pressure() > (PUMP_DEFAULT_PRESSURE * 30) && !(internal_damage & MECHA_CABIN_AIR_BREACH))
 				set_internal_damage(MECHA_CABIN_AIR_BREACH)
-			cabin_air.temperature = min(6000+T0C, cabin_air.temperature+rand(5,7.5)*seconds_per_tick)
+			cabin_air.set_temperature(min(6000+T0C, cabin_air.temperature+rand(5,7.5)*seconds_per_tick)) // M13 EDIT - ZAUXMOS - ORIGINAL: cabin_air.temperature = min(6000+T0C, cabin_air.temperature+rand(5,7.5)*seconds_per_tick)
 			if(cabin_air.return_temperature() > max_temperature/2)
 				take_damage(seconds_per_tick*2/round(max_temperature/cabin_air.return_temperature(),0.1), BURN, 0, 0)
 
@@ -616,9 +616,9 @@
 		var/delta_temperature = required_energy / heat_capacity
 		if(delta_temperature)
 			if(cabin_air.temperature < T20C)
-				cabin_air.temperature += delta_temperature
+				cabin_air.set_temperature(cabin_air.temperature + (delta_temperature)) // M13 EDIT - ZAUXMOS - ORIGINAL: cabin_air.temperature += delta_temperature
 			else
-				cabin_air.temperature -= delta_temperature
+				cabin_air.set_temperature(cabin_air.temperature - (delta_temperature)) // M13 EDIT - ZAUXMOS - ORIGINAL: cabin_air.temperature -= delta_temperature
 
 /obj/vehicle/sealed/mecha/proc/process_occupants(seconds_per_tick)
 	for(var/mob/living/occupant as anything in occupants)

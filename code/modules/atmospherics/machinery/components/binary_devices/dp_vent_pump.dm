@@ -61,9 +61,10 @@
 
 		if(pressure_delta <= 0)
 			return
-		if(air1.temperature <= 0)
+		var/air1_temperature = air1.temperature
+		if(air1_temperature <= 0)
 			return
-		var/transfer_moles = (pressure_delta*environment.volume)/(air1.temperature * R_IDEAL_GAS_EQUATION)
+		var/transfer_moles = (pressure_delta*environment.volume)/(air1_temperature * R_IDEAL_GAS_EQUATION) // M13 EDIT - ZAUXMOS - ORIGINAL: var/transfer_moles = (pressure_delta*environment.volume)/(air1.temperature * R_IDEAL_GAS_EQUATION)
 
 		var/datum/gas_mixture/removed = air1.remove(transfer_moles)
 		//Removed can be null if there is no atmosphere in air1
@@ -85,9 +86,10 @@
 
 		if(pressure_delta <= 0)
 			return
-		if(environment.temperature <= 0)
+		var/environment_temperature = environment.temperature
+		if(environment_temperature <= 0)
 			return
-		var/transfer_moles = (pressure_delta*air2.volume)/(environment.temperature * R_IDEAL_GAS_EQUATION)
+		var/transfer_moles = (pressure_delta*air2.volume)/(environment_temperature * R_IDEAL_GAS_EQUATION) // M13 EDIT - ZAUXMOS - ORIGINAL: var/transfer_moles = (pressure_delta*air2.volume)/(environment.temperature * R_IDEAL_GAS_EQUATION)
 
 		var/datum/gas_mixture/removed = loc.remove_air(transfer_moles)
 		//removed can be null if there is no air in the location
@@ -106,8 +108,10 @@
 	. = ..()
 	var/datum/gas_mixture/air1 = airs[1]
 	var/datum/gas_mixture/air2 = airs[2]
-	air1.volume = 1000
-	air2.volume = 1000
+	// M13 EDIT ADDITION START
+	air1.set_volume(1000)
+	air2.set_volume(1000)
+	// M13 EDIT ADDITION END
 
 // Mapping
 

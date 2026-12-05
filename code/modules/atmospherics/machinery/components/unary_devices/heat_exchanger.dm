@@ -70,11 +70,13 @@
 	var/other_old_temperature = partnerair_contents.temperature
 
 	if(combined_heat_capacity > 0)
-		var/combined_energy = partnerair_contents.temperature * other_air_heat_capacity + air_heat_capacity * air_contents.temperature
+		var/combined_energy = other_old_temperature * other_air_heat_capacity + air_heat_capacity * old_temperature // M13 EDIT - ZAUXMOS - ORIGINAL: var/combined_energy = partnerair_contents.temperature * other_air_heat_capacity + air_heat_capacity * air_contents.temperature
 
 		var/new_temperature = combined_energy / combined_heat_capacity
-		air_contents.temperature = new_temperature
-		partnerair_contents.temperature = new_temperature
+		// M13 EDIT ADDITION START
+		air_contents.set_temperature(new_temperature)
+		partnerair_contents.set_temperature(new_temperature)
+		// M13 EDIT ADDITION END
 
 	if(abs(old_temperature - air_contents.temperature) > 1)
 		update_parents()

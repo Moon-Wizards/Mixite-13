@@ -254,8 +254,10 @@
 	. = ..()
 	var/datum/gas_mixture/delam_juice = new
 	delam_juice.add_gases(/datum/gas/freon)
-	delam_juice.moles[/datum/gas/freon] = SM_COOLING_MIXTURE_MOLES
-	delam_juice.temperature = SM_COOLING_MIXTURE_TEMP
+	// M13 EDIT ADDITION START
+	delam_juice.set_moles(/datum/gas/freon, SM_COOLING_MIXTURE_MOLES)
+	delam_juice.set_temperature(SM_COOLING_MIXTURE_TEMP)
+	// M13 EDIT ADDITION END
 	airs[1] = delam_juice
 
 /// A big red button you can smash to stop the supermatter engine, oh how tempting!

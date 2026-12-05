@@ -45,11 +45,12 @@
 		return null
 
 	//Calculate necessary moles to transfer using PV = nRT
-	if(air2.temperature <= 0)
+	var/air2_temperature = air2.temperature
+	if(air2_temperature <= 0)
 		last_pressure_delta = 0
 		return
 	var/pressure_delta = (input_starting_pressure - output_starting_pressure)/2
-	var/transfer_moles = (pressure_delta*air1.volume)/(air2.temperature * R_IDEAL_GAS_EQUATION)
+	var/transfer_moles = (pressure_delta*air1.volume)/(air2_temperature * R_IDEAL_GAS_EQUATION) // M13 EDIT - ZAUXMOS - ORIGINAL: var/transfer_moles = (pressure_delta*air1.volume)/(air2.temperature * R_IDEAL_GAS_EQUATION)
 	last_pressure_delta = pressure_delta
 	//Actually transfer the gas
 	var/datum/gas_mixture/removed = air2.remove(transfer_moles)

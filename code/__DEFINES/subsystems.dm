@@ -226,6 +226,11 @@
 #define SSAIR_HIGHPRESSURE 6
 #define SSAIR_SUPERCONDUCTIVITY 7
 #define SSAIR_PROCESS_ATOMS 8
+// M13 EDIT ADDITION START
+// auxmos stages
+#define SSAIR_EQUALIZE 9
+#define SSAIR_FINALIZE_TURFS 10
+// M13 EDIT ADDITION END
 
 // Pipeline rebuild helper defines, these suck but it'll do for now //Fools you actually merged it
 #define SSAIR_REBUILD_PIPELINE 1

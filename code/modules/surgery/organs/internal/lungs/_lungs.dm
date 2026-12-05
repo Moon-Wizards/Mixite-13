@@ -40,7 +40,7 @@
 
 	/// Gas mixture to breath out when we're done processing a breath
 	/// Will get emptied out when it's all done
-	var/datum/gas_mixture/immutable/breath_out
+	var/datum/gas_mixture/breath_out // M13 EDIT - ZAUXMOS - ORIGINAL: var/datum/gas_mixture/immutable/breath_out
 
 	//Breath damage
 	//These thresholds are checked against what amounts to total_mix_pressure * (gas_type_mols/total_mols)
@@ -680,7 +680,7 @@
 	// The list of gases in the breath.
 	var/list/breath_moles = breath.moles
 	// Copy the breath's temperature into breath_out to avoid cooling the output breath down unfairly
-	breath_out.temperature = breath.temperature
+	breath_out.set_temperature(breath.temperature) // M13 EDIT - ZAUXMOS - ORIGINAL: breath_out.temperature = breath.temperature
 
 	var/old_euphoria = (n2o_euphoria == EUPHORIA_ACTIVE || healium_euphoria == EUPHORIA_ACTIVE)
 
@@ -750,8 +750,8 @@
 		// Merge breath_out into breath. They're kept seprerate before now to ensure stupid like, order of operations shit doesn't happen
 		// But that time has passed
 		breath.merge(breath_out)
-		// Resets immutable gas_mixture to empty.
-		breath_out.garbage_collect()
+		// Resets the reusable output mixture to empty. // M13 EDIT - ZAUXMOS - ORIGINAL: // Resets immutable gas_mixture to empty.
+		breath_out.clear() // M13 EDIT - ZAUXMOS - ORIGINAL: breath_out.garbage_collect()
 
 	breath.garbage_collect()
 	// Returning FALSE indicates the breath failed.
@@ -762,11 +762,12 @@
 /// Removes 100% of the given gas type unless given a volume argument.
 /// Returns the amount of gas theoretically removed.
 /obj/item/organ/lungs/proc/breathe_gas_volume(datum/gas_mixture/breath, remove_id, exchange_id = null, volume = INFINITY)
-	var/list/breath_moles = breath.moles
-	volume = min(volume, breath_moles[remove_id])
-	breath_moles[remove_id] -= volume
+	// M13 EDIT ADDITION START
+	volume = min(volume, breath.get_moles(remove_id))
+	breath.adjust_moles(remove_id, -volume)
+	// M13 EDIT ADDITION END
 	if(exchange_id)
-		breath_out.moles[exchange_id] += volume
+		breath_out.adjust_moles(exchange_id, volume) // M13 EDIT - ZAUXMOS - ORIGINAL: breath_out.moles[exchange_id] += volume
 	return volume
 
 /// Applies suffocation side-effects to a given Human, scaling based on ratio of required pressure VS "true" pressure.
@@ -799,7 +800,7 @@
 
 /obj/item/organ/lungs/proc/handle_breath_temperature(datum/gas_mixture/breath, mob/living/carbon/human/breather) // called by human/life, handles temperatures
 	var/breath_temperature = breath.temperature
-	breath.temperature = breather.bodytemperature // The air you breathe out should match your body temperature
+	breath.set_temperature(breather.bodytemperature) // The air you breathe out should match your body temperature // M13 EDIT - ZAUXMOS - ORIGINAL: breath.temperature = breather.bodytemperature // The air you breathe out should match your body temperature
 
 	if((breath_temperature > cold_level_1_threshold) || (breath_temperature < heat_level_1_threshold))
 		return // safe air that isn't too hot or cold
@@ -1072,7 +1073,7 @@
 
 /obj/item/organ/lungs/lavaland/Initialize(mapload)
 	var/datum/gas_mixture/volumed_mix = new(BREATH_VOLUME * 1000) // to be safe
-	var/datum/gas_mixture/immutable/planetary/mix = SSair.parse_gas_string(LAVALAND_DEFAULT_ATMOS, /datum/gas_mixture/immutable/planetary)
+	var/datum/gas_mixture/mix = SSair.parse_gas_string(LAVALAND_DEFAULT_ATMOS) // M13 EDIT - ZAUXMOS - ORIGINAL: var/datum/gas_mixture/immutable/planetary/mix = SSair.parse_gas_string(LAVALAND_DEFAULT_ATMOS, /datum/gas_mixture/immutable/planetary)
 
 	volumed_mix.copy_from(mix)
 

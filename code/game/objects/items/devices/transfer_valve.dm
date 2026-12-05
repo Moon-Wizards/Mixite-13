@@ -284,7 +284,7 @@
 	other_mix = (target == tank_one ? tank_two : tank_one).return_air()
 
 	if(change_volume)
-		target_mix.volume += other_mix.volume
+		target_mix.set_volume(target_mix.volume + (other_mix.volume)) // M13 EDIT - ZAUXMOS - ORIGINAL: target_mix.volume += other_mix.volume
 
 	target_mix.merge(other_mix.remove_ratio(1))
 	return TRUE
@@ -299,7 +299,7 @@
 	var/datum/gas_mixture/temp
 	temp = mix_two.remove_ratio(volume_ratio)
 	mix_one.merge(temp)
-	mix_two.volume -= mix_one.volume
+	mix_two.set_volume(mix_two.volume - (mix_one.volume)) // M13 EDIT - ZAUXMOS - ORIGINAL: mix_two.volume -= mix_one.volume
 
 /*
 	Exadv1: I know this isn't how it's going to work, but this was just to check

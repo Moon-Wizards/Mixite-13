@@ -74,7 +74,7 @@
 	if(!air)
 		set_air(new /datum/gas_mixture)
 
-	air.volume = volume
+	air.set_volume(volume) // M13 EDIT - ZAUXMOS - ORIGINAL: air.volume = volume
 	SSair.add_to_expansion(src, base)
 
 ///Has the same effect as build_pipeline(), but this doesn't queue its work, so overrun abounds. It's useful for the pregame
@@ -127,7 +127,7 @@
 
 			possible_expansions -= borderline
 
-	air.volume = volume
+	air.set_volume(volume) // M13 EDIT - ZAUXMOS - ORIGINAL: air.volume = volume
 
 	/**
 	 *  For a machine to properly "connect" to a pipeline and share gases,
@@ -165,12 +165,12 @@
 			merge(parent_pipeline)
 		if(!members.Find(reference_pipe))
 			members += reference_pipe
-			air.volume += reference_pipe.volume
+			air.set_volume(air.volume + (reference_pipe.volume)) // M13 EDIT - ZAUXMOS - ORIGINAL: air.volume += reference_pipe.volume
 
 /datum/pipeline/proc/merge(datum/pipeline/parent_pipeline)
 	if(parent_pipeline == src)
 		return
-	air.volume += parent_pipeline.air.volume
+	air.set_volume(air.volume + parent_pipeline.air.volume) // M13 EDIT - ZAUXMOS - ORIGINAL: air.volume += parent_pipeline.air.volume
 	members.Add(parent_pipeline.members)
 	for(var/obj/machinery/atmospherics/pipe/reference_pipe in parent_pipeline.members)
 		reference_pipe.replace_pipenet(reference_pipe.parent, src)
@@ -205,14 +205,16 @@
 
 	for(var/obj/machinery/atmospherics/pipe/member in members)
 		member.air_temporary = new
-		member.air_temporary.volume = member.volume
+		member.air_temporary.set_volume(member.volume) // M13 EDIT - ZAUXMOS - ORIGINAL: member.air_temporary.volume = member.volume
 		member.air_temporary.copy_from_ratio(air, member.volume / air.volume)
 
-		member.air_temporary.temperature = air.temperature
+		member.air_temporary.set_temperature(air.temperature) // M13 EDIT - ZAUXMOS - ORIGINAL: member.air_temporary.temperature = air.temperature
 
 /datum/pipeline/proc/temperature_interact(turf/target, share_volume, thermal_conductivity)
 	var/total_heat_capacity = air.heat_capacity()
-	var/partial_heat_capacity = total_heat_capacity * (share_volume / air.volume)
+	var/air_volume = air.volume
+	var/air_temperature = air.temperature
+	var/partial_heat_capacity = total_heat_capacity * (share_volume / air_volume)
 
 	var/turf_temperature = target.GetTemperature()
 	var/turf_heat_capacity = target.GetHeatCapacity()
@@ -221,24 +223,24 @@
 	if(target.liquids?.liquid_state >= LIQUID_STATE_FOR_HEAT_EXCHANGERS)
 		turf_temperature = target.liquids.temp
 		turf_heat_capacity = target.liquids.total_reagents * REAGENT_HEAT_CAPACITY
-		var/delta_temperature = (air.temperature - turf_temperature)
+		var/delta_temperature = (air_temperature - turf_temperature) // M13 EDIT - ZAUXMOS - ORIGINAL: var/delta_temperature = (air.temperature - turf_temperature)
 
 		if(turf_heat_capacity <= 0 || partial_heat_capacity <= 0)
 			return TRUE
 
 		var/heat = CALCULATE_CONDUCTION_ENERGY(thermal_conductivity * delta_temperature, turf_heat_capacity, partial_heat_capacity)
 
-		air.temperature -= heat / total_heat_capacity
+		air.set_temperature(air.temperature - (heat / total_heat_capacity)) // M13 EDIT - ZAUXMOS - ORIGINAL: air.temperature -= heat / total_heat_capacity
 		if(!target.liquids.immutable)
 			target.liquids.temp += heat / turf_heat_capacity
 	else //NOVA EDIT END
 		if(turf_heat_capacity <= 0 || partial_heat_capacity <= 0)
 			return TRUE
 
-		var/delta_temperature = turf_temperature - air.temperature
+		var/delta_temperature = turf_temperature - air_temperature // M13 EDIT - ZAUXMOS - ORIGINAL: var/delta_temperature = turf_temperature - air.temperature
 
 		var/heat = thermal_conductivity * CALCULATE_CONDUCTION_ENERGY(delta_temperature, partial_heat_capacity, turf_heat_capacity)
-		air.temperature += heat / total_heat_capacity
+		air.set_temperature(air.temperature + (heat / total_heat_capacity)) // M13 EDIT - ZAUXMOS - ORIGINAL: air.temperature += heat / total_heat_capacity
 		target.TakeTemperature(-1 * heat / turf_heat_capacity)
 
 		if(target.blocks_air)
@@ -266,6 +268,7 @@
 			pipeline_list |= atmos_machine.return_pipenets_for_reconcilation(src)
 			gas_mixture_list += atmos_machine.return_airs_for_reconcilation(src)
 
+	/* // M13 EDIT REMOVAL START - ZAUXMOS
 	var/total_thermal_energy = 0
 	var/total_heat_capacity = 0
 
@@ -304,8 +307,13 @@
 	total_gas_mixture.garbage_collect()
 
 	//Update individual gas_mixtures by volume ratio
+	*/ // M13 EDIT REMOVAL END - ZAUXMOS
+	// M13 EDIT ADDITION START
+	// auxmos handles the volume-scaled equalization in rust.
+	equalize_all_gases_in_list(gas_mixture_list)
 	for(var/datum/gas_mixture/gas_mixture as anything in gas_mixture_list)
-		gas_mixture.copy_from_ratio(total_gas_mixture, gas_mixture.volume / volume_sum)
+		gas_mixture.refresh_mirror()
+	// M13 EDIT ADDITION END
 
 //--------------------
 // GAS VISUALS STUFF
@@ -340,6 +348,7 @@
 /datum/pipeline/proc/CalculateGasmixColor(datum/gas_mixture/source)
 	SIGNAL_HANDLER
 
+	air.refresh_mirror()
 	var/current_weight = 0
 	var/current_color
 	for(var/datum/gas/gas_path as anything in air.moles)

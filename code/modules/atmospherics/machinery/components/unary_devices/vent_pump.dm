@@ -263,6 +263,7 @@
 
 	if(pump_direction & ATMOS_DIRECTION_RELEASING) // internal -> external
 		var/pressure_delta = 10000
+		var/air_temperature = air_contents.temperature
 
 		if(pressure_checks&ATMOS_EXTERNAL_BOUND)
 			pressure_delta = min(pressure_delta, (external_pressure_bound - environment_pressure))
@@ -270,11 +271,11 @@
 			pressure_delta = min(pressure_delta, (air_contents.return_pressure() - internal_pressure_bound))
 
 		if(pressure_delta > 0)
-			if(air_contents.temperature > 0)
+			if(air_temperature > 0) // M13 EDIT - ZAUXMOS - ORIGINAL: if(air_contents.temperature > 0)
 				if(!fan_overclocked && (environment_pressure >= 50 * ONE_ATMOSPHERE))
 					return FALSE
 
-				var/transfer_moles = (pressure_delta * environment.volume) / (air_contents.temperature * R_IDEAL_GAS_EQUATION)
+				var/transfer_moles = (pressure_delta * environment.volume) / (air_temperature * R_IDEAL_GAS_EQUATION) // M13 EDIT - ZAUXMOS - ORIGINAL: var/transfer_moles = (pressure_delta * environment.volume) / (air_contents.temperature * R_IDEAL_GAS_EQUATION)
 				if(!fan_overclocked && (percent_integrity < 1))
 					transfer_moles *= percent_integrity
 
@@ -293,11 +294,12 @@
 		if(pressure_checks&ATMOS_INTERNAL_BOUND)
 			pressure_delta = min(pressure_delta, (internal_pressure_bound - air_contents.return_pressure()))
 
-		if(pressure_delta > 0 && environment.temperature > 0)
+		var/environment_temperature = environment.temperature
+		if(pressure_delta > 0 && environment_temperature > 0)
 			if(!fan_overclocked && (air_contents.return_pressure() >= 50 * ONE_ATMOSPHERE))
 				return FALSE
 
-			var/transfer_moles = (pressure_delta * air_contents.volume) / (environment.temperature * R_IDEAL_GAS_EQUATION)
+			var/transfer_moles = (pressure_delta * air_contents.volume) / (environment_temperature * R_IDEAL_GAS_EQUATION) // M13 EDIT - ZAUXMOS - ORIGINAL: var/transfer_moles = (pressure_delta * air_contents.volume) / (environment.temperature * R_IDEAL_GAS_EQUATION)
 			if(!fan_overclocked && (percent_integrity < 1))
 				transfer_moles *= percent_integrity
 
@@ -366,7 +368,7 @@
 /obj/machinery/atmospherics/components/unary/vent_pump/high_volume/Initialize(mapload)
 	. = ..()
 	var/datum/gas_mixture/air_contents = airs[1]
-	air_contents.volume = 1000
+	air_contents.set_volume(1000) // M13 EDIT - ZAUXMOS - ORIGINAL: air_contents.volume = 1000
 
 // mapping
 

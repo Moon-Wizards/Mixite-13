@@ -22,6 +22,7 @@
 	var/datum/gas_mixture/first_mix = allocate(/datum/gas_mixture)
 	var/datum/gas_mixture/second_mix = allocate(/datum/gas_mixture)
 
+	/* // M13 EDIT REMOVAL START - ZAUXMOS
 	first_mix.volume = 200
 	second_mix.volume = 200
 
@@ -30,6 +31,21 @@
 
 	second_mix.moles[/datum/gas/tritium] = trit_moles
 	second_mix.temperature = trit_temp
+	*/ // M13 EDIT REMOVAL END - ZAUXMOS
+	// M13 EDIT ADDITION START
+	first_mix.set_volume(200)
+	second_mix.set_volume(200)
+	// M13 EDIT ADDITION END
+
+	// M13 EDIT ADDITION START
+	first_mix.set_moles(/datum/gas/hypernoblium, nob_moles)
+	first_mix.set_temperature(nob_temp)
+	// M13 EDIT ADDITION END
+
+	// M13 EDIT ADDITION START
+	second_mix.set_moles(/datum/gas/tritium, trit_moles)
+	second_mix.set_temperature(trit_temp)
+	// M13 EDIT ADDITION END
 
 	var/initial_pressure = second_mix.return_pressure()
 	// A fixed number would mean transfer is too small for high temps. So we make it scaled.

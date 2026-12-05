@@ -189,6 +189,30 @@ SUBSYSTEM_DEF(air)
 			return
 		cost_groups = MC_AVERAGE(cost_groups, TICK_DELTA_TO_MS(cached_cost))
 		resumed = FALSE
+	// M13 EDIT ADDITION START - ZAUXMOS
+		currentpart = SSAIR_EQUALIZE
+
+	if(currentpart == SSAIR_EQUALIZE)
+		timer = TICK_USAGE_REAL
+		if(!resumed)
+			cached_cost = 0
+		process_turf_equalize(resumed)
+		cached_cost += TICK_USAGE_REAL - timer
+		if(state != SS_RUNNING)
+			return
+		resumed = FALSE
+		currentpart = SSAIR_FINALIZE_TURFS
+
+	if(currentpart == SSAIR_FINALIZE_TURFS)
+		timer = TICK_USAGE_REAL
+		if(!resumed)
+			cached_cost = 0
+		finish_turf_processing(resumed)
+		cached_cost += TICK_USAGE_REAL - timer
+		if(state != SS_RUNNING)
+			return
+		resumed = FALSE
+	// M13 EDIT ADDITION END
 		currentpart = SSAIR_HIGHPRESSURE
 
 	if(currentpart == SSAIR_HIGHPRESSURE)
@@ -362,8 +386,13 @@ SUBSYSTEM_DEF(air)
 	while (high_pressure_delta.len)
 		var/turf/open/T = high_pressure_delta[high_pressure_delta.len]
 		high_pressure_delta.len--
+		if(!istype(T)) // M13 EDIT ADDITION - ZAUXMOS
+			continue
+		T.consider_space_heat_transfer() // M13 EDIT ADDITION - ZAUXMOS
 		T.high_pressure_movements()
 		T.pressure_difference = 0
+		T.pressure_direction = 0 // M13 EDIT ADDITION - ZAUXMOS
+		T.pressure_specific_target = null // M13 EDIT ADDITION - ZAUXMOS
 		if(MC_TICK_CHECK)
 			return
 
@@ -530,9 +559,10 @@ SUBSYSTEM_DEF(air)
 	queued_for_activation.Cut()
 
 /datum/controller/subsystem/air/proc/setup_allturfs()
-	var/list/active_turfs = src.active_turfs
+	// var/list/active_turfs = src.active_turfs
 	times_fired++
 
+	/* // M13 EDIT REMOVAL START - ZAUXMOS
 	// Clear active turfs - faster than removing every single turf in the world
 	// one-by-one, and Initalize_Atmos only ever adds `src` back in.
 	#ifdef VISUALIZE_ACTIVE_TURFS
@@ -543,20 +573,20 @@ SUBSYSTEM_DEF(air)
 	active_turfs.Cut()
 	// We compare this against turf.current cycle using <= to ensure O(n)
 	// It defaults to 0, so we start at -1
+	*/ // M13 EDIT REMOVAL END
+	// M13 EDIT ADDITION START - ZAUXMOS
+	// auxmos does all turfs in one pass; no linda active graph needed at roundstart.
+	// current_cycle must start negative so a fresh turf (0) is not skipped by the init adjacency check.
+	// M13 EDIT ADDITION END
 	var/time = -1
-
-	var/list/turf/open/difference_check = list()
 	for(var/turf/setup as anything in ALL_TURFS())
 		if (!setup.init_air)
 			continue
-		// We pass the tick as the current step so if we sleep the step changes
-		// This way we can make setting up adjacent turfs O(n) rather then O(n^2)
 		setup.Initalize_Atmos(time)
-		// We assert that we'll only get open turfs here
-		difference_check += setup
 		if(CHECK_TICK)
 			time--
 
+	/* // M13 EDIT REMOVAL START - ZAUXMOS
 	// Now we're gonna compare for differences
 	// Taking advantage of current cycle being set to negative before this run to do A->B B->A prevention
 	for(var/turf/open/potential_diff as anything in difference_check)
@@ -614,6 +644,7 @@ SUBSYSTEM_DEF(air)
 		var/msg = "HEY! LISTEN! [DisplayTimeText(world.timeofday - timer, 0.00001)] were wasted processing [starting_ats] turf(s) (connected to [ending_ats - starting_ats] other turfs) with atmos differences at round start."
 		to_chat(world, span_boldannounce("[msg]"))
 		warning(msg)
+	*/ // M13 EDIT REMOVAL END
 
 /// Logs all active turfs at roundstart to the mapping log so it can be readily accessed.
 /datum/controller/subsystem/air/proc/log_active_turfs()
@@ -791,17 +822,15 @@ GLOBAL_LIST_EMPTY(colored_images)
 
 	var/list/gas = params2list(gas_string)
 	if(gas["TEMP"])
-		canonical_mix.temperature = text2num(gas["TEMP"])
-		canonical_mix.temperature_archived = canonical_mix.temperature
+		canonical_mix.set_temperature(text2num(gas["TEMP"])) // M13 EDIT - ZAUXMOS - ORIGINAL: canonical_mix.temperature = text2num(gas["TEMP"])
 		gas -= "TEMP"
 	else // if we do not have a temp in the new gas mix lets assume room temp.
-		canonical_mix.temperature = T20C
-	var/list/cached_moles = canonical_mix.moles
+		canonical_mix.set_temperature(T20C) // M13 EDIT - ZAUXMOS - ORIGINAL: canonical_mix.temperature = T20C
 	for(var/id in gas)
 		var/path = id
 		if(!ispath(path))
 			path = gas_id2path(path) //a lot of these strings can't have embedded expressions (especially for mappers), so support for IDs needs to stick around
-		cached_moles[path] = text2num(gas[id])
+		canonical_mix.set_moles(path, text2num(gas[id])) // M13 EDIT - ZAUXMOS - ORIGINAL: cached_moles[path] = text2num(gas[id])
 
 	if(istype(canonical_mix, /datum/gas_mixture/immutable))
 		return canonical_mix

@@ -324,7 +324,7 @@
 /obj/machinery/portable_atmospherics/canister/fusion_test/create_gas()
 	air_contents.adjust_gas(/datum/gas/hydrogen, 300)
 	air_contents.adjust_gas(/datum/gas/tritium, 300)
-	air_contents.temperature = 10000
+	air_contents.set_temperature(10000) // M13 EDIT - ZAUXMOS - ORIGINAL: air_contents.temperature = 10000
 	SSair.start_processing_machine(src)
 
 /obj/machinery/portable_atmospherics/canister/anesthetic_mix
@@ -336,8 +336,10 @@
 	greyscale_colors = "#9fba6c#3d4680"
 
 /obj/machinery/portable_atmospherics/canister/anesthetic_mix/create_gas()
-	air_contents.adjust_gas(/datum/gas/oxygen, (O2_ANESTHETIC * maximum_pressure * filled) * air_contents.volume / (R_IDEAL_GAS_EQUATION * air_contents.temperature))
-	air_contents.adjust_gas(/datum/gas/nitrous_oxide, (N2O_ANESTHETIC * maximum_pressure * filled) * air_contents.volume / (R_IDEAL_GAS_EQUATION * air_contents.temperature))
+	var/temperature = air_contents.temperature
+	var/volume = air_contents.volume
+	air_contents.adjust_gas(/datum/gas/oxygen, (O2_ANESTHETIC * maximum_pressure * filled) * volume / (R_IDEAL_GAS_EQUATION * temperature))
+	air_contents.adjust_gas(/datum/gas/nitrous_oxide, (N2O_ANESTHETIC * maximum_pressure * filled) * volume / (R_IDEAL_GAS_EQUATION * temperature))
 	SSair.start_processing_machine(src)
 
 /**
@@ -347,12 +349,16 @@
 /obj/machinery/portable_atmospherics/canister/proc/create_gas()
 	if(!gas_type)
 		return
-	air_contents.adjust_gas(gas_type, (maximum_pressure * filled) * air_contents.volume / (R_IDEAL_GAS_EQUATION * air_contents.temperature))
+	var/temperature = air_contents.temperature
+	var/volume = air_contents.volume
+	air_contents.adjust_gas(gas_type, (maximum_pressure * filled) * volume / (R_IDEAL_GAS_EQUATION * temperature))
 	SSair.start_processing_machine(src)
 
 /obj/machinery/portable_atmospherics/canister/air/create_gas()
-	air_contents.adjust_gas(/datum/gas/oxygen, (O2STANDARD * maximum_pressure * filled) * air_contents.volume / (R_IDEAL_GAS_EQUATION * air_contents.temperature))
-	air_contents.adjust_gas(/datum/gas/nitrogen, (N2STANDARD * maximum_pressure * filled) * air_contents.volume / (R_IDEAL_GAS_EQUATION * air_contents.temperature))
+	var/temperature = air_contents.temperature
+	var/volume = air_contents.volume
+	air_contents.adjust_gas(/datum/gas/oxygen, (O2STANDARD * maximum_pressure * filled) * volume / (R_IDEAL_GAS_EQUATION * temperature))
+	air_contents.adjust_gas(/datum/gas/nitrogen, (N2STANDARD * maximum_pressure * filled) * volume / (R_IDEAL_GAS_EQUATION * temperature))
 	SSair.start_processing_machine(src)
 
 /obj/machinery/portable_atmospherics/canister/update_icon_state()
@@ -724,15 +730,15 @@
 	output += "[key_name(user)] <b>opened</b> a canister[wire_pulsed ? " via wire pulse" : ""] that contains the following:"
 	var/list/admin_output = list()
 	admin_output += "[ADMIN_LOOKUPFLW(user)] <b>opened</b> a canister[wire_pulsed ? " via wire pulse" : ""] that contains the following at [ADMIN_VERBOSEJMP(src)]:"
-	var/list/cached_moles = air_contents.moles
+	var/list/cached_gases = air_contents.get_gases() // M13 EDIT - ZAUXMOS - ORIGINAL: var/list/cached_moles = air_contents.moles
 	var/list/cached_gas_name = GAS_META[META_GAS_NAME]
 	var/list/cached_gas_danger = GAS_META[META_GAS_DANGER]
 	var/list/cached_gas_visible = GAS_META[META_GAS_MOLES_VISIBLE]
 	var/danger = FALSE
-	for(var/gas_index in 1 to length(cached_moles))
-		var/gas_id = cached_moles[gas_index]
+	for(var/gas_index in 1 to length(cached_gases))
+		var/gas_id = cached_gases[gas_index]
 		var/name = cached_gas_name[gas_id]
-		var/moles = cached_moles[gas_id]
+		var/moles = air_contents.get_moles(gas_id) // M13 EDIT - ZAUXMOS - ORIGINAL: var/moles = cached_moles[gas_id]
 
 		output += "[name]: [moles] moles."
 		if(gas_index <= 5) //the first five gases added

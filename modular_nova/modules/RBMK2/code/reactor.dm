@@ -581,8 +581,10 @@
 	if(allow_cooling_limiter && temperature_change > 0) //Cooling!
 		temperature_change *= clamp(1 - cooling_limiter*0.01, 0, 1) //Clamped in case of adminbus fuckery.
 
-	rod_mix.temperature -= temperature_change*0.85
-	gas_source.temperature += temperature_change
+	// M13 EDIT ADDITION START - ZAUXMOS
+	rod_mix.set_temperature(rod_mix.temperature - (temperature_change*0.85))
+	gas_source.set_temperature(gas_source.temperature + (temperature_change))
+	// M13 EDIT ADDITION END
 
 	return TRUE
 

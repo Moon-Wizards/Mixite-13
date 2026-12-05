@@ -301,7 +301,7 @@
 		air.adjust_gas(/datum/gas/plasma, -scrub_amt)
 		absorbed_plasma += scrub_amt
 	if (air.temperature > T20C)
-		air.temperature = max(air.temperature / 2, T20C)
+		air.set_temperature(max(air.temperature / 2, T20C)) // M13 EDIT - ZAUXMOS - ORIGINAL: air.temperature = max(air.temperature / 2, T20C)
 	air.garbage_collect()
 	location.air_update_turf(FALSE, FALSE)
 
@@ -448,7 +448,7 @@
 	location.temperature = T20C
 	if(location.air)
 		var/datum/gas_mixture/air = location.air
-		air.temperature = T20C
+		air.set_temperature(T20C) // M13 EDIT - ZAUXMOS - ORIGINAL: air.temperature = T20C
 		for(var/obj/effect/hotspot/fire in location)
 			qdel(fire)
 

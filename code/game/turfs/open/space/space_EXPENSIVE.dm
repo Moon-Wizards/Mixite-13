@@ -12,7 +12,16 @@
  */
 /turf/open/space/Initialize(mapload)
 	SHOULD_CALL_PARENT(FALSE)
+	// M13 EDIT ADDITION START - ZAUXMOS
+	// lazily create the shared immutable space mix and register with auxmos.
+	if(!space_gas)
+		space_gas = new
+	// M13 EDIT ADDITION END
 	air = space_gas
+	// M13 EDIT ADDITION START - ZAUXMOS
+	air.mark_immutable() // auxmos identifies space by immutable mixtures
+	update_air_ref(0) // 0 = space turf for auxmos
+	// M13 EDIT ADDITION END
 
 	if (PERFORM_ALL_TESTS(focus_only/multiple_space_initialization))
 		if(flags_1 & INITIALIZED_1)

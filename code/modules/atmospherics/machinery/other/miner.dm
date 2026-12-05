@@ -136,8 +136,10 @@
 		return FALSE
 	var/datum/gas_mixture/merger = new
 	merger.assert_gas(spawn_id)
-	merger.moles[spawn_id] = spawn_mol * seconds_per_tick
-	merger.temperature = spawn_temp
+	// M13 EDIT ADDITION START
+	merger.set_moles(spawn_id, spawn_mol * seconds_per_tick)
+	merger.set_temperature(spawn_temp)
+	// M13 EDIT ADDITION END
 	O.assume_air(merger)
 
 /obj/machinery/atmospherics/miner/attack_ai(mob/living/silicon/user)
