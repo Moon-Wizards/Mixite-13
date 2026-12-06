@@ -113,8 +113,10 @@
 			var/energy_transfer = delta_temperature*hot_air_heat_capacity*cold_air_heat_capacity/(hot_air_heat_capacity+cold_air_heat_capacity)
 			var/heat = energy_transfer*(1-efficiency)
 			lastgen += energy_transfer*efficiency
-			hot_air.temperature = hot_air.temperature - energy_transfer/hot_air_heat_capacity
-			cold_air.temperature = cold_air.temperature + heat/cold_air_heat_capacity
+			// M13 EDIT ADDITION START
+			hot_air.set_temperature(hot_air.temperature - energy_transfer/hot_air_heat_capacity) // M13 EDIT - ZAUXMOS - ORIGINAL: hot_air.temperature = hot_air.temperature - energy_transfer/hot_air_heat_capacity
+			cold_air.set_temperature(cold_air.temperature + heat/cold_air_heat_capacity) // M13 EDIT - ZAUXMOS - ORIGINAL: cold_air.temperature = cold_air.temperature + heat/cold_air_heat_capacity
+			// M13 EDIT ADDITION END
 
 	if(hot_air)
 		var/datum/gas_mixture/hot_circ_air1 = hot_circ.airs[1]

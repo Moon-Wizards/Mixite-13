@@ -278,18 +278,35 @@ GLOBAL_LIST_INIT(blacklisted_automated_baseturfs, typecacheof(list(
 //If you modify this function, ensure it works correctly with lateloaded map templates.
 /turf/proc/AfterChange(flags, oldType) //called after a turf has been replaced in ChangeTurf()
 	levelupdate()
+	/* // M13 EDIT REMOVAL START - ZAUXMOS
 	if(flags & CHANGETURF_RECALC_ADJACENT)
 		immediate_calculate_adjacent_turfs()
 		if(ispath(oldType, /turf/closed) && isopenturf(src))
 			SSair.add_to_active(src)
+	*/ // M13 EDIT REMOVAL END
+	// M13 EDIT ADDITION START - ZAUXMOS
+	// also recalculate when a closed turf is removed; otherwise the new open turf is never linked into auxmos.
+	var/opened_from_closed = isopenturf(src) && (ispath(oldType, /turf/closed) || ispath(oldType, /turf/cordon))
+	immediate_calculate_adjacent_turfs()
+	if(opened_from_closed)
+		SSair.add_to_active(src)
+	// keep auxmos' turf registry in sync after a change.
+	if(isopenturf(src))
+		var/turf/open/open_src = src
+		if(open_src.air && !isspaceturf(open_src))
+			open_src.update_air_ref(open_src.planetary_atmos ? 1 : 2)
+	// M13 EDIT ADDITION END
 	else //In effect, I want closed turfs to make their tile active when sheered, but we need to queue it since they have no adjacent turfs
 		CALCULATE_ADJACENT_TURFS(src, (ispath(oldType, /turf/closed) && isopenturf(src) ? MAKE_ACTIVE : NORMAL_TURF))
 
 /turf/open/AfterChange(flags, oldType)
 	..()
 	RemoveLattice()
-	if(!(flags & (CHANGETURF_IGNORE_AIR | CHANGETURF_INHERIT_AIR)))
+	// M13 EDIT ADDITION START - ZAUXMOS
+	var/opened_from_closed = ispath(oldType, /turf/closed) || ispath(oldType, /turf/cordon)
+	if(!(flags & CHANGETURF_IGNORE_AIR) && (opened_from_closed || !(flags & CHANGETURF_INHERIT_AIR)))
 		Assimilate_Air()
+	// M13 EDIT ADDITION END - ZAUXMOS
 
 //////Assimilate Air//////
 /turf/open/proc/Assimilate_Air()

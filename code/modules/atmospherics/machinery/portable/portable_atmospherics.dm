@@ -57,8 +57,10 @@
 		air_contents = SSair.parse_gas_string(initial_gas_mix)
 	else
 		air_contents = new
-		air_contents.temperature = T20C
-	air_contents.volume = volume
+		// M13 EDIT ADDITION START
+		air_contents.set_temperature(T20C)
+	air_contents.set_volume(volume)
+	// M13 EDIT ADDITION END
 	SSair.start_processing_machine(src)
 	AddElement(/datum/element/climbable, climb_time = 3 SECONDS, climb_stun = 3 SECONDS)
 	AddElement(/datum/element/elevation, pixel_shift = 8)

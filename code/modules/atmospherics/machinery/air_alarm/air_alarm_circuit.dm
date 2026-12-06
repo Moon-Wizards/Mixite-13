@@ -229,9 +229,10 @@
 
 	var/datum/gas_mixture/environment = connected_alarm.get_enviroment()
 	pressure.set_output(round(environment.return_pressure()))
-	temperature.set_output(round(environment.temperature))
+	var/total_moles = environment.total_moles()
+	temperature.set_output(round(total_moles ? environment.temperature : TCMB)) // M13 EDIT - ZAUXMOS - ORIGINAL: temperature.set_output(round(environment.temperature))
 	if(ispath(options_map[current_option]))
-		gas_amount.set_output(round(environment.moles[options_map[current_option]]))
+		gas_amount.set_output(round(environment.get_moles(options_map[current_option]))) // M13 EDIT - ZAUXMOS - ORIGINAL: gas_amount.set_output(round(environment.moles[options_map[current_option]]))
 
 	update_received.set_output(COMPONENT_SIGNAL)
 

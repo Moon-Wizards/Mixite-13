@@ -526,11 +526,22 @@
 	name = /turf/open/floor/stone::name
 
 /turf/open/Initalize_Atmos(time)
+	// M13 EDIT ADDITION START - ZAUXMOS
+	// make sure auxmos knows about this turf and its final air mix.
+	if(!air && !blocks_air)
+		air = create_gas_mixture()
+	if(air)
+		update_air_ref(planetary_atmos ? 1 : 2)
+	// M13 EDIT ADDITION END
+
 	excited = FALSE
 	update_visuals()
 
 	current_cycle = time
-	init_immediate_calculate_adjacent_turfs()
+	// M13 EDIT ADDITION START - ZAUXMOS
+	// queue adjacency so auxmos has every turf registered before rebuilding edges.
+	CALCULATE_ADJACENT_TURFS(src, NORMAL_TURF)
+	// M13 EDIT ADDITION END
 
 /turf/open/GetHeatCapacity()
 	. = air.heat_capacity()
@@ -539,7 +550,7 @@
 	. = air.temperature
 
 /turf/open/TakeTemperature(temp)
-	air.temperature += temp
+	air.set_temperature(air.temperature + temp) // M13 EDIT - ZAUXMOS - ORIGINAL: air.temperature += temp
 	air_update_turf(FALSE, FALSE)
 
 /turf/open/proc/freeze_turf()

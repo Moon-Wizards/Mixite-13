@@ -92,8 +92,10 @@
 	RegisterSignal(src, COMSIG_ATOM_SMOOTHED_ICON, PROC_REF(smoothed))
 
 	air_contents = new
-	air_contents.temperature = T20C
-	air_contents.volume = volume
+	// M13 EDIT ADDITION START
+	air_contents.set_temperature(T20C)
+	air_contents.set_volume(volume)
+	// M13 EDIT ADDITION END
 
 	if(gas_type && starting_pressure_percent > 0)
 		fill_to_pressure(gas_type, starting_pressure_percent)
@@ -277,7 +279,7 @@
 	var/shares = length(merger.members) + length(leaving_members) - length(joining_members)
 	for(var/obj/machinery/atmospherics/components/tank/leaver as anything in leaving_members)
 		var/datum/gas_mixture/gas_share = air_contents.remove_ratio(1 / shares--)
-		air_contents.volume -= leaver.volume
+		air_contents.set_volume(air_contents.volume - (leaver.volume)) // M13 EDIT - ZAUXMOS - ORIGINAL: air_contents.volume -= leaver.volume
 		leaver.air_contents = gas_share
 		leaver.update_appearance(UPDATE_ICON)
 
@@ -289,7 +291,7 @@
 		if(joiner_share)
 			joining_shares |= joiner_share
 		joiner.air_contents = air_contents
-		air_contents.volume += joiner.volume
+		air_contents.set_volume(air_contents.volume + (joiner.volume)) // M13 EDIT - ZAUXMOS - ORIGINAL: air_contents.volume += joiner.volume
 		joiner.update_appearance(UPDATE_ICON)
 	joining_shares -= air_contents
 	for(var/datum/gas_mixture/joining_share as anything in joining_shares)
@@ -428,7 +430,7 @@
 	var/turf/location = drop_location()
 	. = ..()
 	location.assume_air(air_contents.remove_ratio(volume / air_contents.volume))
-	air_contents.volume -= volume
+	air_contents.set_volume(air_contents.volume - (volume)) // M13 EDIT - ZAUXMOS - ORIGINAL: air_contents.volume -= volume
 	if(!disassembled)
 		return
 	var/obj/structure/tank_frame/frame = new(location)

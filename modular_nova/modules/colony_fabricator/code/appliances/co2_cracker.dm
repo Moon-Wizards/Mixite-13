@@ -53,11 +53,13 @@ GLOBAL_LIST_INIT(cracker_reactions, cracker_reactions_list())
 	var/old_heat_capacity = air_mixture.heat_capacity()
 	air_mixture.assert_gases(/datum/gas/water_vapor, /datum/gas/oxygen)
 	var/proportion = min(air_mixture.moles[/datum/gas/carbon_dioxide] * INVERSE(2), (2.5 * (working_power ** 2)))
-	air_mixture.moles[/datum/gas/carbon_dioxide] -= proportion
-	air_mixture.moles[/datum/gas/oxygen] += proportion
+	// M13 EDIT ADDITION START
+	air_mixture.adjust_moles(/datum/gas/carbon_dioxide, -(proportion))
+	air_mixture.adjust_moles(/datum/gas/oxygen, proportion)
+	// M13 EDIT ADDITION END
 	var/new_heat_capacity = air_mixture.heat_capacity()
 	if(new_heat_capacity > MINIMUM_HEAT_CAPACITY)
-		air_mixture.temperature = max(air_mixture.temperature * old_heat_capacity / new_heat_capacity, TCMB)
+		air_mixture.set_temperature(max(air_mixture.temperature * old_heat_capacity / new_heat_capacity, TCMB)) // M13 EDIT - ZAUXMOS - ORIGINAL: air_mixture.temperature = max(air_mixture.temperature * old_heat_capacity / new_heat_capacity, TCMB)
 
 // CO2 cracker machine itself
 

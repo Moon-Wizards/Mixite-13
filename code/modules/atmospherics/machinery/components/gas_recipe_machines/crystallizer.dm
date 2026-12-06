@@ -135,7 +135,7 @@
 	if(internal.temperature >= (median_temperature * MIN_DEVIATION_RATE) && internal.temperature <= (median_temperature * MAX_DEVIATION_RATE))
 		quality_loss = max(quality_loss - progress_amount_to_quality, -85)
 
-	internal.temperature = max(internal.temperature + (selected_recipe.energy_release / internal.heat_capacity()), TCMB)
+	internal.set_temperature(max(internal.temperature + (selected_recipe.energy_release / internal.heat_capacity()), TCMB))
 	update_parents()
 
 ///Conduction between the internal gasmix and the moderating (cooling/heating) gasmix.
@@ -147,8 +147,8 @@
 			var/cooling_heat_capacity = cooling_port.heat_capacity()
 			var/internal_heat_capacity = internal.heat_capacity()
 			var/cooling_heat_amount = HIGH_CONDUCTIVITY_RATIO * coolant_temperature_delta * (cooling_heat_capacity * internal_heat_capacity / (cooling_heat_capacity + internal_heat_capacity))
-			cooling_port.temperature = max(cooling_port.temperature - cooling_heat_amount / cooling_heat_capacity, TCMB)
-			internal.temperature = max(internal.temperature + cooling_heat_amount / internal_heat_capacity, TCMB)
+			cooling_port.set_temperature(max(cooling_port.temperature - cooling_heat_amount / cooling_heat_capacity, TCMB)) // M13 EDIT - ZAUXMOS - ORIGINAL: cooling_port.temperature = max(cooling_port.temperature - cooling_heat_amount / cooling_heat_capacity, TCMB)
+			internal.set_temperature(max(internal.temperature + cooling_heat_amount / internal_heat_capacity, TCMB))
 			update_parents()
 
 ///Calculate the total moles needed for the recipe

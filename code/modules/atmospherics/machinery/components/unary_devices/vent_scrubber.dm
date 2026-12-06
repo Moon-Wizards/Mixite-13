@@ -186,10 +186,11 @@
 		set_on(FALSE)
 		return FALSE
 
-	if(!air.moles)
+	var/list/air_gases = air.get_gases()
+	if(!length(air_gases))
 		return FALSE
 
-	if(scrubbing == ATMOS_DIRECTION_SIPHONING || length(filter_types & air.moles))
+	if(scrubbing == ATMOS_DIRECTION_SIPHONING || length(filter_types & air_gases)) // M13 EDIT - ZAUXMOS - ORIGINAL: if(scrubbing == ATMOS_DIRECTION_SIPHONING || length(filter_types & air.moles))
 		return TRUE
 
 	return FALSE
@@ -223,6 +224,7 @@
 		return FALSE
 	var/datum/gas_mixture/environment = tile.return_air()
 	var/datum/gas_mixture/air_contents = airs[1]
+	environment.refresh_mirror()
 	var/list/env_cached_moles = environment.moles
 
 	if(air_contents.return_pressure() >= 50 * ONE_ATMOSPHERE)
@@ -232,8 +234,7 @@
 		if(length(env_cached_moles & filter_types))
 			///contains all of the gas we're sucking out of the tile, gets put into our parent pipenet
 			var/datum/gas_mixture/filtered_out = new
-			var/list/filtered_out_cached_moles = filtered_out.moles
-			filtered_out.temperature = environment.temperature
+			filtered_out.set_temperature(environment.temperature) // M13 EDIT - ZAUXMOS - ORIGINAL: filtered_out.temperature = environment.temperature
 
 			///maximum percentage of the turfs gas we can filter
 			var/removal_ratio =  min(1, volume_rate / environment.volume)
@@ -251,8 +252,10 @@
 				//take this gases portion of removal_ratio of the turfs air, or all of that gas_id if less than or equal to MINIMUM_MOLES_TO_SCRUB
 				var/transferred_moles = max(QUANTIZE(env_cached_moles[gas_id] * removal_ratio * (env_cached_moles[gas_id] / total_moles_to_remove)), min(MINIMUM_MOLES_TO_SCRUB, env_cached_moles[gas_id]))
 
-				filtered_out_cached_moles[gas_id] = transferred_moles
-				env_cached_moles[gas_id] -= transferred_moles
+				// M13 EDIT ADDITION START
+				filtered_out.set_moles(gas_id, transferred_moles)
+				environment.adjust_moles(gas_id, -transferred_moles)
+				// M13 EDIT ADDITION END
 
 			environment.garbage_collect()
 

@@ -80,6 +80,7 @@ jobs:
         run: |
           bash tools/ci/check_grep.sh
           bash modular_nova/tools/nova_check_grep.sh # NOVA EDIT ADDITION - checking modular_nova code
+          bash modular_zmixite/tools/mixite_check_grep.sh # M13 EDIT ADDITION - checking modular_zmixite code
 
       - name: Ticked file enforcement
         if: ${{ !cancelled() }}

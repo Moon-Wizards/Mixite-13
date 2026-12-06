@@ -95,7 +95,7 @@
 		return
 
 	var/moles_to_replace = GAS_MUTATION_REMOVAL_MULTIPLIER * vine_object.growth_stage
-	gas_mix.moles[/datum/gas/carbon_dioxide] = max(gas_mix.moles[/datum/gas/carbon_dioxide] - moles_to_replace, 0)
+	gas_mix.set_moles(/datum/gas/carbon_dioxide, max(gas_mix.moles[/datum/gas/carbon_dioxide] - moles_to_replace, 0)) // M13 EDIT - ZAUXMOS - ORIGINAL: gas_mix.moles[/datum/gas/carbon_dioxide] = max(gas_mix.moles[/datum/gas/carbon_dioxide] - moles_to_replace, 0)
 	gas_mix.garbage_collect()
 
 	var/happy_atmos = "oxygen=[moles_to_replace];TEMP=296"

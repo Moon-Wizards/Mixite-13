@@ -43,7 +43,7 @@
 	lab_rat = allocate(/mob/living/carbon/human/consistent)
 	source = equip_labrat_internals(lab_rat, /obj/item/tank/internals/emergency_oxygen/empty)
 	source.air_contents.assert_gas(/datum/gas/nitrogen)
-	source.air_contents.moles[/datum/gas/nitrogen] = (10 * ONE_ATMOSPHERE) *  source.volume / (R_IDEAL_GAS_EQUATION * T20C)
+	source.air_contents.set_moles(/datum/gas/nitrogen, (10 * ONE_ATMOSPHERE) *  source.volume / (R_IDEAL_GAS_EQUATION * T20C)) // M13 EDIT - ZAUXMOS - ORIGINAL: source.air_contents.moles[/datum/gas/nitrogen] = (10 * ONE_ATMOSPHERE) *  source.volume / (R_IDEAL_GAS_EQUATION * T20C)
 	TEST_ASSERT(source.toggle_internals(lab_rat) && !isnull(lab_rat.internal), "Plasmaman toggle_internals() failed to toggle internals")
 	lab_rat.breathe()
 	TEST_ASSERT(lab_rat.failed_last_breath && lab_rat.has_alert(ALERT_NOT_ENOUGH_OXYGEN), "Humans should suffocate from pure n2 tanks")
@@ -77,7 +77,7 @@
 	lab_rat = allocate(/mob/living/carbon/human/species/plasma)
 	source = equip_labrat_internals(lab_rat, /obj/item/tank/internals/emergency_oxygen/empty)
 	source.air_contents.assert_gas(/datum/gas/nitrogen)
-	source.air_contents.moles[/datum/gas/nitrogen] = (10 * ONE_ATMOSPHERE) *  source.volume / (R_IDEAL_GAS_EQUATION * T20C)
+	source.air_contents.set_moles(/datum/gas/nitrogen, (10 * ONE_ATMOSPHERE) *  source.volume / (R_IDEAL_GAS_EQUATION * T20C)) // M13 EDIT - ZAUXMOS - ORIGINAL: source.air_contents.moles[/datum/gas/nitrogen] = (10 * ONE_ATMOSPHERE) *  source.volume / (R_IDEAL_GAS_EQUATION * T20C)
 	TEST_ASSERT(source.toggle_internals(lab_rat) && !isnull(lab_rat.internal), "Plasmaman toggle_internals() failed to toggle internals")
 	lab_rat.breathe()
 	TEST_ASSERT(lab_rat.failed_last_breath && lab_rat.has_alert(ALERT_NOT_ENOUGH_PLASMA), "Humans should suffocate from pure n2 tanks")
@@ -97,7 +97,7 @@
 	var/area/unit_test_area = get_area(run_loc_floor_bottom_left)
 	var/list/turf/lavalandable_turfs = unit_test_area.get_turfs_from_all_zlevels()
 
-	var/datum/gas_mixture/lavaland_mix = SSair.parse_gas_string(LAVALAND_DEFAULT_ATMOS, /datum/gas_mixture/immutable/planetary)
+	var/datum/gas_mixture/lavaland_mix = SSair.parse_gas_string(LAVALAND_DEFAULT_ATMOS) // M13 EDIT - ZAUXMOS - ORIGINAL: var/datum/gas_mixture/lavaland_mix = SSair.parse_gas_string(LAVALAND_DEFAULT_ATMOS, /datum/gas_mixture/immutable/planetary)
 	var/datum/gas_mixture/volumetric_mix = allocate(/datum/gas_mixture, 2500)
 
 	volumetric_mix.copy_from(lavaland_mix)

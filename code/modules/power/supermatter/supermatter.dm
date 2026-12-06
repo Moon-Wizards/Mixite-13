@@ -296,7 +296,7 @@ GLOBAL_DATUM(main_supermatter_engine, /obj/machinery/power/supermatter_crystal)
 	// PART 2: GAS PROCESSING
 	var/datum/gas_mixture/env = local_turf.return_air()
 	absorbed_gasmix = env?.remove_ratio(absorption_ratio) || new()
-	absorbed_gasmix.volume = (env?.volume || CELL_VOLUME) * absorption_ratio // To match the pressure.
+	absorbed_gasmix.set_volume((env?.volume || CELL_VOLUME) * absorption_ratio) // To match the pressure. // M13 EDIT - ZAUXMOS - ORIGINAL: absorbed_gasmix.volume = (env?.volume || CELL_VOLUME) * absorption_ratio // To match the pressure.
 	calculate_gases()
 	// Extra effects should always fire after the compositions are all finished
 	// Some extra effects like [/datum/sm_gas/carbon_dioxide/extra_effects]
@@ -346,11 +346,13 @@ GLOBAL_DATUM(main_supermatter_engine, /obj/machinery/power/supermatter_crystal)
 
 	/// Do waste on another gasmix so we can keep a copy of the gasmix we use for processing.
 	var/datum/gas_mixture/merged_gasmix = absorbed_gasmix.copy()
-	merged_gasmix.temperature += device_energy * waste_multiplier / THERMAL_RELEASE_MODIFIER
-	merged_gasmix.temperature = clamp(merged_gasmix.temperature, TCMB, 2500 * waste_multiplier)
+	merged_gasmix.set_temperature(merged_gasmix.temperature + (device_energy * waste_multiplier / THERMAL_RELEASE_MODIFIER)) // M13 EDIT - ZAUXMOS - ORIGINAL: merged_gasmix.temperature += device_energy * waste_multiplier / THERMAL_RELEASE_MODIFIER
+	merged_gasmix.set_temperature(clamp(merged_gasmix.temperature, TCMB, 2500 * waste_multiplier)) // M13 EDIT - ZAUXMOS - ORIGINAL: merged_gasmix.temperature = clamp(merged_gasmix.temperature, TCMB, 2500 * waste_multiplier)
 	merged_gasmix.assert_gases(/datum/gas/plasma, /datum/gas/oxygen)
-	merged_gasmix.moles[/datum/gas/plasma] += max(device_energy * waste_multiplier / PLASMA_RELEASE_MODIFIER, 0)
-	merged_gasmix.moles[/datum/gas/oxygen] += max(((device_energy + merged_gasmix.temperature * waste_multiplier) - T0C) / OXYGEN_RELEASE_MODIFIER, 0)
+	// M13 EDIT ADDITION START
+	merged_gasmix.adjust_moles(/datum/gas/plasma, max(device_energy * waste_multiplier / PLASMA_RELEASE_MODIFIER, 0))
+	merged_gasmix.adjust_moles(/datum/gas/oxygen, max(((device_energy + merged_gasmix.temperature * waste_multiplier) - T0C) / OXYGEN_RELEASE_MODIFIER, 0)) // M13 EDIT - ZAUXMOS - ORIGINAL: merged_gasmix.moles[/datum/gas/oxygen] += max(((device_energy + merged_gasmix.temperature * waste_multiplier) - T0C) / OXYGEN_RELEASE_MODIFIER, 0)
+	// M13 EDIT ADDITION END
 	merged_gasmix.garbage_collect()
 	env.merge(merged_gasmix)
 	air_update_turf(FALSE, FALSE)
