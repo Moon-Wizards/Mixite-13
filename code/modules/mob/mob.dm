@@ -277,7 +277,7 @@ GAME_VERB_PROC(/mob, Cell, "Cell", "Admin")
  * * ignored_mobs (optional) doesn't show any message to any mob in this list.
  * * visible_message_flags (optional) is the type of message being sent.
  */
-/atom/proc/visible_message(message, self_message, blind_message, vision_distance = DEFAULT_MESSAGE_RANGE, list/ignored_mobs, visible_message_flags = NONE, separation = " ", pref_to_check) // NOVA EDIT ADDITION - separation, pref checks
+/atom/proc/visible_message(message, self_message, blind_message, vision_distance = DEFAULT_MESSAGE_RANGE, list/ignored_mobs, visible_message_flags = NONE, separation = " ", pref_to_check) // NOVA EDIT CHANGE - separation, pref checks - ORIGINAL: /atom/proc/visible_message(message, self_message, blind_message, vision_distance = DEFAULT_MESSAGE_RANGE, list/ignored_mobs, visible_message_flags = NONE)
 	var/turf/T = get_turf(src)
 	if(!T)
 		return
@@ -326,7 +326,7 @@ GAME_VERB_PROC(/mob, Cell, "Cell", "Admin")
 		hearing_mob.show_message(msg, msg_type, blind_message, MSG_AUDIBLE)
 
 ///Adds the functionality to self_message.
-/mob/visible_message(message, self_message, blind_message, vision_distance = DEFAULT_MESSAGE_RANGE, list/ignored_mobs, visible_message_flags = NONE, separation = " ", pref_to_check)  // NOVA EDIT ADDITION - Better emotes, pref checks
+/mob/visible_message(message, self_message, blind_message, vision_distance = DEFAULT_MESSAGE_RANGE, list/ignored_mobs, visible_message_flags = NONE, separation = " ", pref_to_check)  // NOVA EDIT CHANGE - Better emotes, pref checks - ORIGINAL: /mob/visible_message(message, self_message, blind_message, vision_distance = DEFAULT_MESSAGE_RANGE, list/ignored_mobs, visible_message_flags = NONE)
 	. = ..()
 	if(!self_message)
 		return
@@ -390,7 +390,7 @@ GAME_VERB_PROC(/mob, Cell, "Cell", "Admin")
  * * deaf_message (optional) is what deaf people will see.
  * * hearing_distance (optional) is the range, how many tiles away the message can be heard.
  */
-/mob/audible_message(message, deaf_message, hearing_distance = DEFAULT_MESSAGE_RANGE, self_message, audible_message_flags = NONE, separation = " ", pref_to_check) // NOVA EDIT ADDITION - Better emotes, pref checks
+/mob/audible_message(message, deaf_message, hearing_distance = DEFAULT_MESSAGE_RANGE, self_message, audible_message_flags = NONE, separation = " ", pref_to_check) // NOVA EDIT CHANGE - Better emotes, pref checks - ORIGINAL: /mob/audible_message(message, deaf_message, hearing_distance = DEFAULT_MESSAGE_RANGE, self_message, audible_message_flags = NONE)
 	. = ..()
 	if(!self_message)
 		return
@@ -410,6 +410,47 @@ GAME_VERB_PROC(/mob, Cell, "Cell", "Admin")
 
 	if(self_runechat && (audible_message_flags & EMOTE_MESSAGE) && runechat_prefs_check(src, audible_message_flags))
 		create_chat_message(src, raw_message = raw_self_message, runechat_flags = audible_message_flags)
+
+/**
+ * Used for generating a message about a combat encounter
+ *
+ * * attacker: Whoever incited the combat encounter.
+ * * defender: The target of the combat encounter.
+ * * to_attacker: Message sent to the attacker.
+ * * to_defender: Message sent to the defender.
+ * * to_blind_attacker (optional): Message sent to the attacker if they are blind.
+ * If null, to_attacker is used - if "", the attacker sees no message.
+ * * to_blind_defender (optional): Message sent to the defender if they are blind.
+ * If null, to_defender is used - if "", the defender sees no message.
+ * * to_viewers: Message visible to any other spectator
+ * * to_blind_viewers (optional): Message visible to other viewers if they are blind.
+ * If null or "", blind viewers do not see any message.
+ * * dangerous (optional): Whether the attack is considered dangerous.
+ * * blocked (optional): Whether the attack was blocked.
+ */
+/proc/combat_message(atom/attacker, atom/defender, to_attacker, to_defender, to_blind_attacker = to_attacker, to_blind_defender = to_defender, to_viewers, to_blind_viewers, dangerous = FALSE, blocked = FALSE)
+	ASSERT(istype(attacker), "combat_message: attacker must be an atom")
+	ASSERT(istype(defender), "combat_message: defender must be an atom")
+	ASSERT(istext(to_attacker), "combat_message: to_attacker must be a string")
+	ASSERT(istext(to_defender), "combat_message: to_defender must be a string")
+	ASSERT(istext(to_viewers), "combat_message: to_viewers must be a string")
+
+	var/gen_span = blocked ? "attack_blocked" : "attack_other"
+	attacker.visible_message(
+		message = "<span class='[gen_span]'>[to_viewers]</span>",
+		blind_message = to_blind_viewers ? span_hear(to_blind_viewers) : null,
+		vision_distance = COMBAT_MESSAGE_RANGE,
+		ignored_mobs = list(attacker, defender),
+	)
+	var/attacker_is_blind = astype(attacker, /mob)?.is_blind()
+	if(!attacker_is_blind || to_blind_attacker)
+		to_chat(attacker, "<span class='[gen_span]'>[attacker_is_blind ? to_blind_attacker : to_attacker]</span>")
+
+	if(attacker != defender)
+		var/defender_is_blind = astype(defender, /mob)?.is_blind()
+		if(!defender_is_blind || to_blind_defender)
+			var/self_span = dangerous ? (blocked ? "attack_self_major" : "attack_blocked_major") : (blocked ? "attack_blocked" : "attack_self")
+			to_chat(defender, "<span class='[self_span]'>[defender_is_blind ? to_blind_defender : to_defender]</span>")
 
 /// Gets a linked mob, letting atoms act as proxies for actions that rely on hearing sensitivity.
 /// For example, AIs hearing around their holopads, and dullahans hearing around their heads.
@@ -573,14 +614,14 @@ GAME_VERB_CONTEXT(/mob, examinate, "Examine", "", null, /atom)
 		// shift-click catcher may issue examinate() calls for out-of-sight turfs
 		return
 
-	var/turf/examine_turf = get_turf(examinify)
-	if(is_blind()) //blind people see things differently (through touch)
+	if(is_blind()) // blind people see things differently (through touch)
 		if(!blind_examine_check(examinify))
 			return
-	else if(examine_turf && !(examine_turf.luminosity || examine_turf.get_dynamic_lumcount()) && \
-		get_dist(src, examine_turf) > 1 && \
-		!has_nightvision()) // If you aren't blind, it's in darkness (that you can't see) and farther then next to you
-		return
+
+	else // If you aren't blind, it's in darkness (that you can't see) and farther then next to you
+		var/turf/examine_turf = get_turf(examinify)
+		if(examine_turf && examine_turf.is_softly_lit() && get_dist(src, examine_turf) > 1 && !has_nightvision())
+			return
 
 	face_atom(examinify)
 	var/result_combined
