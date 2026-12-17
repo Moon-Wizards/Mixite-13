@@ -679,6 +679,7 @@
 #include "code\__HELPERS\~nova_helpers\level_traits.dm"
 #include "code\__HELPERS\~nova_helpers\logging.dm"
 #include "code\__HELPERS\~nova_helpers\unsorted.dm"
+#include "code\__HELPERS\~zmixite_helpers\mapping.dm"
 #include "code\_globalvars\_regexes.dm"
 #include "code\_globalvars\admin.dm"
 #include "code\_globalvars\arcade.dm"
