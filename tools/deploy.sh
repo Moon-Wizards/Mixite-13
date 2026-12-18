@@ -38,6 +38,7 @@ find modular_nova/modules/GAGS/json_configs -name \*.json -exec cp --parents {} 
 # MIXITE EDIT START
 mkdir -p $1/modular_zmixite
 find modular_zmixite/ -name \*.dmi -exec cp --parents {} $1 \;
+find modular_zmixite/modules/GAGS/json_configs -name \*.json -exec cp --parents {} $1 \;
 # MIXITE EDIT STOP
 
 cp tgstation.dmb tgstation.rsc $1/
