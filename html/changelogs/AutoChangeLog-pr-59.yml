@@ -1,6 +1,0 @@
-author: "misleadingname"
-delete-after: True
-changes:
-  - rscadd: "Overhauls Engineering by replacing the LINDA atmospherics system with auxmos."
-  - rscadd: "Rooms instantly decompress when spaced now, throwing objects in the room."
-  - rscadd: "Visible space wind."

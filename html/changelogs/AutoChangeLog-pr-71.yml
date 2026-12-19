@@ -1,7 +1,0 @@
-author: "misleadingname"
-delete-after: True
-changes:
-  - rscadd: "Added item pixel-shifting."
-  - rscadd: "Added Techno-Visors which are capable of stealing HUDs."
-  - rscadd: "Added back Collars, this time without the ERP."
-  - code_imp: "Set up GAGS."
