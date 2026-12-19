@@ -44,7 +44,7 @@
 	icon_state = "indwelder_cyborg"
 	item_flags = NO_MAT_REDEMPTION
 	toolspeed = 0.5
-	max_fuel = 40 //And have large welding tanks.
+	max_fuel = 40
 
 /obj/item/wirecutters/drone
 	name = "built-in wirecutters"
