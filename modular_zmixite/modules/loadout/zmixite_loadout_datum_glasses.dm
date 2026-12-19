@@ -1,3 +1,5 @@
+/datum/loadout_item/glasses/stealing
+
 /datum/loadout_item/glasses/stealing/techno_visor
 	name = "Techno-Visor"
 	item_path = /obj/item/clothing/glasses/techno_visor
