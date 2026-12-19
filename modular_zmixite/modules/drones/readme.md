@@ -1,12 +1,12 @@
-https://github.com/Moon-Wizards/Mixite-13/pulls
+https://github.com/Moon-Wizards/Mixite-13/pull/74
 
-## Title: Acessories
+## Title: Drones
 
 MODULE ID: DRONES
 
 ### Description:
 
-Changes to drones
+Changes to drones, specifically gives them a borg-like internal storage thing instead of a dufflebag and letting them pass through airlocks.
 
 ### TG Proc Changes:
 
