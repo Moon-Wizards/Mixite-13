@@ -73,6 +73,7 @@
 /datum/component/pixel_shift/proc/pixel_shift(mob/source, direct)
 	passthroughable = NONE
 	var/mob/living/owner = parent
+	/* // M13 EDIT BEGIN - ORIGINAL
 	switch(direct)
 		if(NORTH)
 			if(pixel_shift_y <= maximum_pixel_shift + owner.base_pixel_z)
@@ -90,6 +91,43 @@
 			if(pixel_shift_x >= -maximum_pixel_shift + owner.base_pixel_w)
 				pixel_shift_x--
 				is_shifted = TRUE
+	*/
+	if(shifting && owner.pulling)
+		var/atom/pulled_atom = source.pulling
+		if(isstructure(pulled_atom) || (ismachinery(pulled_atom) && pulled_atom.density))
+			return
+		switch(direct)
+			if(NORTH)
+				if(pulled_atom.pixel_y <= maximum_pixel_shift + pulled_atom.base_pixel_y)
+					pulled_atom.pixel_y++
+			if(EAST)
+				if(pulled_atom.pixel_x <= maximum_pixel_shift + pulled_atom.base_pixel_x)
+					pulled_atom.pixel_x++
+			if(SOUTH)
+				if(pulled_atom.pixel_y >= -maximum_pixel_shift + pulled_atom.base_pixel_y)
+					pulled_atom.pixel_y--
+			if(WEST)
+				if(pulled_atom.pixel_x >= -maximum_pixel_shift + pulled_atom.base_pixel_x)
+					pulled_atom.pixel_x--
+	else if(shifting)
+		switch(direct)
+			if(NORTH)
+				if(pixel_shift_y <= maximum_pixel_shift + owner.base_pixel_y)
+					pixel_shift_y++
+					is_shifted = TRUE
+			if(EAST)
+				if(pixel_shift_x <= maximum_pixel_shift + owner.base_pixel_x)
+					pixel_shift_x++
+					is_shifted = TRUE
+			if(SOUTH)
+				if(pixel_shift_y >= -maximum_pixel_shift + owner.base_pixel_y)
+					pixel_shift_y--
+					is_shifted = TRUE
+			if(WEST)
+				if(pixel_shift_x >= -maximum_pixel_shift + owner.base_pixel_x)
+					pixel_shift_x--
+					is_shifted = TRUE
+	// M13 EDIT ADDITION END
 	if(is_shifted)
 		owner.add_offsets(type, w_add = pixel_shift_x, z_add = pixel_shift_y, animate = FALSE)
 
