@@ -6,15 +6,18 @@
 /obj/machinery/atmospherics/components/unary/vent_pump/process_atmos()
 	if(!is_operational)
 		last_moles_added = 0
+		last_moles = 0
 		return
 	if(!nodes[1])
 		set_on(FALSE)
 	if(!on || welded)
 		last_moles_added = 0
+		last_moles = 0
 		return
 	var/turf/open/us = loc
 	if(!istype(us))
 		last_moles_added = 0
+		last_moles = 0
 		return
 
 	if(fan_overclocked)
@@ -59,6 +62,7 @@
 				if(!removed || !removed.total_moles())
 					last_moles_added = 0
 					last_moles = environment_moles
+					update_parents()
 					return
 
 				last_moles_added = removed.total_moles()

@@ -35,4 +35,4 @@ export CUTTER_VERSION=v5.0.1
 export AUXMOS_REPO=https://github.com/Moon-Wizards/auxmos
 
 #auxmos version
-export AUXMOS_VERSION=v2.5.14
+export AUXMOS_VERSION=v2.5.15
