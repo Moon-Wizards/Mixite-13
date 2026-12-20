@@ -3,6 +3,10 @@
 	var/last_moles = 0
 	var/last_moles_added = 0
 
+/obj/machinery/atmospherics/components/unary/vent_pump/Initialize(mapload)
+	. = ..()
+	airs[1].set_volume(1000)
+
 /obj/machinery/atmospherics/components/unary/vent_pump/process_atmos()
 	if(!is_operational)
 		last_moles_added = 0
