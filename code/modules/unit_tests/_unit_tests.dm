@@ -391,6 +391,7 @@
 #include "~nova\opposing_force.dm"
 #include "~nova\player_homes.dm"
 #include "~nova\shuttle.dm"
+#include "~nova\synth_bleeding.dm"
 // NOVA EDIT END
 // M13 EDIT ADDITION START
 #include "~zmixite\automapper.dm"
