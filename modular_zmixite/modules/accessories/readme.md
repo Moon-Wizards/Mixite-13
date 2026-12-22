@@ -29,5 +29,6 @@ Adds accessories, either ported or brand new ones.
 
 <!-- Remember to credit others if porting! -->
 
+- Monkestation.
 - Bubberstation, misc. markings.
 - Technetyzed, AI sprites
