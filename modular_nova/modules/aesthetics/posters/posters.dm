@@ -9,6 +9,7 @@
 
 MAPPING_DIRECTIONAL_HELPERS(/obj/structure/sign/poster/contraband/syndicate_medical, 32)
 
+/* // M13 EDIT REMOVAL START
 /obj/structure/sign/poster/contraband/crocin_pool
 	name = "SWIM"
 	desc = "This poster dramatically states; 'SWIM'. It seems to be advertising the use of Crocin.. 'recreationally', in the home, work, and, most ominously, 'the pool'. A 'MamoTramsem' logo is in the corner."
@@ -16,6 +17,7 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/structure/sign/poster/contraband/syndicate_medi
 	icon_state = "poster_sr_crocin"
 
 MAPPING_DIRECTIONAL_HELPERS(/obj/structure/sign/poster/contraband/crocin_pool, 32)
+*/ // M13 EDIT REMOVAL END
 
 /obj/structure/sign/poster/contraband/icebox_moment
 	name = "As above, so below"
