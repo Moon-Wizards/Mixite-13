@@ -12,15 +12,15 @@
 		return ..()
 
 	var/ethanol_volume = 0
-	var/weighted_boozepower = 0
+	var/weighted_boozepwr = 0
 	for(var/datum/reagent/consumable/ethanol/booze in reagents.reagent_list)
 		ethanol_volume += booze.volume
-		weighted_boozepower += booze.boozepower * booze.volume
+		weighted_boozepwr += booze.boozepwr * booze.volume
 
 	if(ethanol_volume <= 0)
 		return ..()
 
-	var/avg_boozepower = weighted_boozepower / ethanol_volume
+	var/avg_boozepwr = weighted_boozepwr / ethanol_volume
 	user.visible_message(
 		span_warning("[user] begins scrubbing [patient]'s [limb.plaintext_zone] with an alcohol-soaked [name]..."),
 		span_notice("You begin scrubbing [patient]'s [limb.plaintext_zone] with the alcohol-soaked [name]..."),
@@ -34,10 +34,10 @@
 	if(!infection)
 		return ITEM_INTERACT_BLOCKING
 
-	var/infection_cut = clamp(avg_boozepower * 0.25, 3, 24)
-	var/sanitization_bonus = clamp(avg_boozepower * 0.3, 4, 28)
-	var/burn_sting = clamp(avg_boozepower * 0.12, 1, 10)
-	var/pain_stam = clamp(avg_boozepower * 0.25, 3, 20)
+	var/infection_cut = clamp(avg_boozepwr * 0.25, 3, 24)
+	var/sanitization_bonus = clamp(avg_boozepwr * 0.3, 4, 28)
+	var/burn_sting = clamp(avg_boozepwr * 0.12, 1, 10)
+	var/pain_stam = clamp(avg_boozepwr * 0.25, 3, 20)
 
 	infection.adjust_level(-infection_cut)
 	infection.add_sanitization(sanitization_bonus)
@@ -51,7 +51,7 @@
 	shake_camera(patient, 1, 1)
 	if(patient.stat == STABLE && !IS_UNCONSCIOUS(patient))
 		to_chat(patient, span_userdanger("The alcohol burns furiously inside your [limb.plaintext_zone]!"))
-		if(avg_boozepower >= 40)
+		if(avg_boozepwr >= 40)
 			INVOKE_ASYNC(patient, TYPE_PROC_REF(/mob, emote), "scream")
 	user.balloon_alert(user, "wound scrubbed")
 	user.visible_message(

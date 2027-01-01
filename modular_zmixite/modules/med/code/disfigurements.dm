@@ -5,7 +5,6 @@
 	treat_text_short = "Reconstruct via plastic surgery."
 	severity = WOUND_SEVERITY_SEVERE
 	sound_effect = null
-	wound_type = WOUND_BLUNT
 	processes = FALSE
 
 /// Persistent disfigurement wound representing a missing lower jaw.
