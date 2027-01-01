@@ -34,7 +34,7 @@ Key features:
 - `modular_zmixite/master_files/code/modules/mob/living/carbon/human/human_say.dm`: `/mob/living/carbon/human/say`
 - `modular_zmixite/master_files/code/modules/reagents/reagent_containers/rag.dm`: `/obj/item/rag/interact_with_atom` (adds alcohol-soaked damp rag ghetto disinfection scaling with `boozepower`).
 - `modular_zmixite/master_files/code/modules/surgery/operations/operation_plastic_surgery.dm`: `/datum/surgery_operation/limb/plastic_surgery/pre_preop`, `/datum/surgery_operation/limb/plastic_surgery/on_success` (allows reconstructing missing lower jaw and single missing eye without name selection).
-- `modular_zmixite/master_files/code/reagents/medicine.dm`: `/datum/reagent/medicine/morphine/on_mob_life`, `/datum/reagent/medicine/coagulant/on_mob_life`, `/datum/reagent/medicine/epinephrine/on_mob_life`, `/datum/reagent/medicine/atropine/on_mob_life` (hooks into opiate load, viscosity, and vascular tone alongside existing `coagulant/fabricated` override).
+- `modular_zmixite/master_files/code/reagents/medicine.dm`: `/datum/reagent/medicine/morphine/on_mob_life`, `/datum/reagent/toxin/fentanyl/on_mob_life`, `/datum/reagent/medicine/sansufentanyl/on_mob_life`, `/datum/reagent/medicine/sansufentanyl_base/on_mob_life`, `/datum/reagent/drug/opium/on_mob_life`, `/datum/reagent/drug/opium/heroin/on_mob_life`, `/datum/reagent/drug/opium/blacktar/on_mob_life`, `/datum/reagent/drug/krokodil/on_mob_life`, `/datum/reagent/medicine/coagulant/on_mob_life`, `/datum/reagent/medicine/epinephrine/on_mob_life`, `/datum/reagent/medicine/atropine/on_mob_life` (hooks into opiate load, viscosity, and vascular tone alongside existing `coagulant/fabricated` override).
 
 ### Defines:
 

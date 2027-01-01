@@ -49,6 +49,8 @@ You have actual vitals-management drugs now instead of just "green pill fix all"
 - **Sodium Nitroprusside:** Lowers vascular tone and **blood pressure** (for hypertensive patients).
 - **Epinephrine / Atropine:** Nudge vascular tone and blood pressure upward as usual.
 
+Additionally you have to deal with **Gut Sickness** (specifically metabolic/dosing strain) now. Stacking more than 2 medicines or slamming big doses builds **gut sickness**. Past 30% it tanks **immunity**, past 40% it drains **stamina**, and past 60% they start **puking up** the stomach chems you just shoved down their throat. Clear it with **multiver**, **saline-glucose**, or **milk**.
+
 *Recipes (each yields 3u):*
 - **Vasopressin** (easy): 1 epinephrine + 1 salt water + 1 oxygen.
 - **Procoagulant** (easy): 1 iron + 1 sugar + 1 salt water.

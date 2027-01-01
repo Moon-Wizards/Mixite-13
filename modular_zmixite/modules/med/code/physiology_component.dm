@@ -214,7 +214,7 @@
 	immunity = round(clamp(immunity + ((target_immunity - immunity) * 0.02 * dt), MED_IMMUNITY_MIN, MED_IMMUNITY_MAX), 0.1)
 
 	if(gut_sickness > MED_GUT_SICKNESS_MIN)
-		gut_sickness = max(gut_sickness - (0.08 * dt), MED_GUT_SICKNESS_MIN)
+		gut_sickness = max(gut_sickness - (0.12 * dt), MED_GUT_SICKNESS_MIN)
 
 /// Applies physiological consequences when vitals cross configured thresholds.
 /datum/component/physiology/proc/apply_vital_effects(mob/living/carbon/human/human_parent, dt)
@@ -227,6 +227,12 @@
 
 	if(blood_pressure >= MED_BP_HYPERTENSION_CRIT)
 		maybe_warn(human_parent, span_userdanger("Your pulse hammers painfully behind your eyes!"), 20)
+
+	if(gut_sickness >= 40)
+		human_parent.adjust_stamina_loss(0.8 * dt)
+	if(gut_sickness >= 60 && prob(4 * dt))
+		human_parent.vomit(purge_ratio = 0.15)
+		adjust_gut_sickness(-6)
 
 	if(spo2 < MED_SPO2_CRIT)
 		human_parent.adjust_oxy_loss(0.5 * dt)
