@@ -105,10 +105,6 @@
 	var/obj/item/bodypart/limb = patient.get_bodypart(user.zone_selected)
 	if(!limb)
 		return ITEM_INTERACT_BLOCKING
-	var/datum/component/med_infection/infection = limb.GetComponent(/datum/component/med_infection)
-	if(!infection)
-		to_chat(user, span_notice("[patient]'s [limb.plaintext_zone] shows no signs of infection."))
-		return ITEM_INTERACT_BLOCKING
 
 	user.visible_message(
 		span_notice("[user] begins cleaning [patient]'s [limb.plaintext_zone] with [src]..."),
@@ -118,22 +114,26 @@
 		to_chat(user, span_warning("You fail to clean [patient]'s [limb.plaintext_zone]."))
 		return ITEM_INTERACT_BLOCKING
 
-	infection = limb.GetComponent(/datum/component/med_infection)
-	if(!infection)
-		return ITEM_INTERACT_BLOCKING
 	var/datum/component/sterile_item/sterility = GetComponent(/datum/component/sterile_item)
+	var/datum/component/med_infection/infection = limb.GetComponent(/datum/component/med_infection)
 	if(!sterility || sterility.sterile)
-		infection.adjust_level(-22)
-		infection.add_sanitization(25)
+		if(infection)
+			infection.adjust_level(-22)
+			infection.add_sanitization(25)
+		else
+			limb.ensure_med_infection(0, 0, 25)
 	else
-		infection.adjust_level(-5)
-		infection.add_sanitization(5)
-		to_chat(user, span_warning("The unsterile [src] barely cleans the wound."))
+		if(infection)
+			infection.adjust_level(-5)
+			infection.add_sanitization(5)
+		else
+			limb.ensure_med_infection(0, 0, 5)
+		to_chat(user, span_warning("The unsterile [src] barely cleans the limb."))
 
 	user.balloon_alert(user, "limb sanitized")
 	user.visible_message(
-		span_green("[user] cleans and treats the infection on [patient]'s [limb.plaintext_zone]."),
-		span_green("You clean and treat the infection on [patient]'s [limb.plaintext_zone]."),
+		span_green("[user] cleans and sanitizes [patient]'s [limb.plaintext_zone]."),
+		span_green("You clean and sanitize [patient]'s [limb.plaintext_zone]."),
 	)
 	add_mob_blood(patient)
 	used = TRUE

@@ -150,7 +150,9 @@
 	else
 		target_hr += max(0, (1 - blood_ratio) * 95)
 		target_hr += max(0, (MED_SPO2_NORMAL - spo2) * 1.1)
+		target_hr += min(human_parent.get_oxy_loss() * 0.05, 30)
 		target_hr += min(human_parent.get_brute_loss() * 0.25, 30)
+		target_hr += clamp(human_parent.get_stamina_loss() / 100, 0, 1) * 45
 		target_hr += asthma_ratio * 16
 		if(asthma_attack)
 			target_hr += 12
