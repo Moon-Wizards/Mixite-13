@@ -5,6 +5,6 @@
 	cost = CARGO_CRATE_VALUE * 3
 	contains = list(
 		/obj/item/chest_drain_kit = 3,
-		/obj/item/storage/box/antiseptic_wipes = 3,
+		/obj/item/storage/box/dispenser/antiseptic_wipes = 3,
 	)
 	crate_name = "trauma sterilization crate"

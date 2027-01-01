@@ -4,45 +4,21 @@
 	desc = "A sterile decompression needle and chest tube kit used to drain hemothoraces cleanly."
 	icon = 'modular_zmixite/modules/med/icons/med_tools.dmi'
 	icon_state = "chest_drain_kit"
-	lefthand_file = 'modular_zmixite/modules/med/icons/med_tools_lefthand.dmi'
-	righthand_file = 'modular_zmixite/modules/med/icons/med_tools_righthand.dmi'
-	inhand_icon_state = "chest_drain_kit"
 	w_class = WEIGHT_CLASS_SMALL
 	item_flags = NOBLUDGEON
 	/// Remaining sterile uses before the kit is exhausted.
 	var/uses = 3
-	/// Whether the kit is still sterile and uncontaminated.
-	var/sterile = TRUE
 
-/obj/item/chest_drain_kit/Moved(atom/old_loc, movement_dir, forced, list/old_locs, momentum_change = TRUE)
+/obj/item/chest_drain_kit/Initialize(mapload)
 	. = ..()
-	if(sterile && old_loc && isturf(loc))
-		make_unsterile()
+	AddComponent(/datum/component/sterile_item, dirty_color = "#817458")
 
-/obj/item/chest_drain_kit/dropped(mob/user, silent = FALSE)
+/obj/item/chest_drain_kit/examine(mob/user)
 	. = ..()
-	if(sterile && isturf(loc))
-		make_unsterile()
-
-/// Marks the chest drain kit as unsterile and refreshes its appearance.
-/obj/item/chest_drain_kit/proc/make_unsterile()
-	if(!sterile)
-		return
-	sterile = FALSE
-	update_appearance(UPDATE_NAME | UPDATE_DESC | UPDATE_OVERLAYS)
-
-/obj/item/chest_drain_kit/update_name(updates)
-	. = ..()
-	name = sterile ? initial(name) : "unsterile [initial(name)]"
-
-/obj/item/chest_drain_kit/update_desc(updates)
-	. = ..()
-	desc = sterile ? initial(desc) : "[initial(desc)] It is no longer sterile and risks causing infection."
-
-/obj/item/chest_drain_kit/update_overlays()
-	. = ..()
-	if(!sterile)
-		. += "chest_drain_kit_unsterile"
+	if(uses <= 0)
+		. += span_warning("It has no sterile uses remaining.")
+	else
+		. += span_notice("It has [uses] [uses == 1 ? "use" : "uses"] remaining.")
 
 /obj/item/chest_drain_kit/interact_with_atom(atom/interacting_with, mob/living/user, list/modifiers)
 	if(!ishuman(interacting_with))
@@ -94,13 +70,12 @@
 			span_green("You drain [patient]'s chest with [src]."),
 		)
 
-	if(!sterile && chest)
+	var/datum/component/sterile_item/sterility = GetComponent(/datum/component/sterile_item)
+	if(sterility && !sterility.sterile && chest)
 		chest.ensure_med_infection(18, 0.12)
 		to_chat(user, span_warning("Using the unsterile [src] risks contaminating [patient]'s chest!"))
 
 	uses -= 1
-	if(uses <= 0)
-		make_unsterile()
 	return ITEM_INTERACT_SUCCESS
 
 /// Sterile chlorhexidine antiseptic wipe for rapid limb infection clearance.
@@ -109,57 +84,14 @@
 	desc = "A hospital-grade antiseptic pad that strongly suppresses and clears limb infections."
 	icon = 'modular_zmixite/modules/med/icons/med_tools.dmi'
 	icon_state = "antiseptic_wipe"
-	lefthand_file = 'modular_zmixite/modules/med/icons/med_tools_lefthand.dmi'
-	righthand_file = 'modular_zmixite/modules/med/icons/med_tools_righthand.dmi'
-	inhand_icon_state = "antiseptic_wipe"
 	w_class = WEIGHT_CLASS_TINY
 	item_flags = NOBLUDGEON
-	/// Whether the wipe is still sterile and uncontaminated.
-	var/sterile = TRUE
 	/// Whether the wipe has already been used up.
 	var/used = FALSE
 
-/obj/item/antiseptic_wipe/Moved(atom/old_loc, movement_dir, forced, list/old_locs, momentum_change = TRUE)
+/obj/item/antiseptic_wipe/Initialize(mapload)
 	. = ..()
-	if(sterile && old_loc && isturf(loc))
-		make_unsterile()
-
-/obj/item/antiseptic_wipe/dropped(mob/user, silent = FALSE)
-	. = ..()
-	if(sterile && isturf(loc))
-		make_unsterile()
-
-/// Marks the wipe as unsterile and refreshes its appearance.
-/obj/item/antiseptic_wipe/proc/make_unsterile()
-	if(!sterile)
-		return
-	sterile = FALSE
-	update_appearance(UPDATE_NAME | UPDATE_DESC | UPDATE_OVERLAYS)
-
-/obj/item/antiseptic_wipe/update_name(updates)
-	. = ..()
-	if(used)
-		name = "used [initial(name)]"
-	else if(!sterile)
-		name = "unsterile [initial(name)]"
-	else
-		name = initial(name)
-
-/obj/item/antiseptic_wipe/update_desc(updates)
-	. = ..()
-	if(used)
-		desc = "[initial(desc)] It has been used up and is no longer sterile."
-	else if(!sterile)
-		desc = "[initial(desc)] It is no longer sterile."
-	else
-		desc = initial(desc)
-
-/obj/item/antiseptic_wipe/update_overlays()
-	. = ..()
-	if(!sterile && !used)
-		color = "#b8b0a0"
-	else
-		color = null
+	AddComponent(/datum/component/sterile_item, dirty_color = "#b8b0a0")
 
 /obj/item/antiseptic_wipe/interact_with_atom(atom/interacting_with, mob/living/user, list/modifiers)
 	if(!ishuman(interacting_with))
@@ -189,7 +121,8 @@
 	infection = limb.GetComponent(/datum/component/med_infection)
 	if(!infection)
 		return ITEM_INTERACT_BLOCKING
-	if(sterile)
+	var/datum/component/sterile_item/sterility = GetComponent(/datum/component/sterile_item)
+	if(!sterility || sterility.sterile)
 		infection.adjust_level(-22)
 		infection.add_sanitization(25)
 	else
@@ -204,16 +137,16 @@
 	)
 	add_mob_blood(patient)
 	used = TRUE
-	make_unsterile()
-	update_appearance(UPDATE_NAME | UPDATE_DESC | UPDATE_OVERLAYS)
+	color = null
+	sterility?.make_unsterile("used")
 	return ITEM_INTERACT_SUCCESS
 
-/// Small box containing sterile chlorhexidine wipes.
-/obj/item/storage/box/antiseptic_wipes
+/obj/item/storage/box/dispenser/antiseptic_wipes
 	name = "box of chlorhexidine wipes"
-	desc = "A compact box stocked with sterile chlorhexidine antiseptic wipes."
-	icon_state = "box"
+	desc = "A sealed dispenser box stocked with six sterile chlorhexidine antiseptic wipes."
+	icon = 'modular_zmixite/modules/med/icons/storage.dmi'
+	icon_state = "wipe_box"
 
-/obj/item/storage/box/antiseptic_wipes/PopulateContents()
+/obj/item/storage/box/dispenser/antiseptic_wipes/PopulateContents()
 	for(var/index in 1 to 6)
 		new /obj/item/antiseptic_wipe(src)
