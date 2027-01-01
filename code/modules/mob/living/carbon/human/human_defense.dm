@@ -613,6 +613,14 @@
 
 	to_chat(src, boxed_message(combined_msg.Join("<br>")))
 
+	// M13 EDIT ADDITION START - QUARRYMED - Qualitative physiology self-inspect feedback
+	if(is_med_rework_bio())
+		var/datum/component/physiology/physio = ensure_med_physiology()
+		var/list/physio_feedback = physio?.get_self_inspect_feedback()
+		if(length(physio_feedback))
+			to_chat(src, custom_boxed_message("blue_box", physio_feedback.Join("<br>")))
+	// M13 ADDITION END
+
 /mob/living/carbon/human/damage_clothes(damage_amount, damage_type = BRUTE, damage_flag = 0, def_zone)
 	if(damage_type != BRUTE && damage_type != BURN)
 		return
