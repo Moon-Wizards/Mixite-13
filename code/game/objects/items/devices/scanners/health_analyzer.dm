@@ -236,7 +236,10 @@
 		var/any_missing = length(carbontarget.get_missing_limbs())
 		var/any_wounded = length(carbontarget.all_wounds)
 		var/any_embeds = carbontarget.has_embedded_objects()
-		if(any_damage || (mode == SCANNER_VERBOSE && (any_missing || any_wounded || any_embeds)))
+		// M13 EDIT ADDITION START - QUARRYMED - Show body status table when only limb infections are present
+		var/any_infections = (scanpower >= SCANPOWER_ADVANCED) && carbontarget.has_quarrymed_infections()
+		// M13 ADDITION END
+		if(any_damage || (mode == SCANNER_VERBOSE && (any_missing || any_wounded || any_embeds || any_infections))) // M13 EDIT CHANGE - QUARRYMED - ORIGINAL: if(any_damage || (mode == SCANNER_VERBOSE && (any_missing || any_wounded || any_embeds)))
 			render_list += "<hr>"
 			var/dmgreport = "<span class='info ml-1'>Body status:</span>\
 							<font face='Verdana'>\
@@ -271,7 +274,10 @@
 					var/has_any_embeds = LAZYLEN(limb.embedded_objects) >= 1
 					var/has_any_wounds = length(limb.wounds) >= 1
 					var/is_damaged = limb.burn_dam > 0 || limb.brute_dam > 0
-					if(!is_damaged && (zone != BODY_ZONE_CHEST || (tox_loss <= 0 && oxy_loss <= 0)) && !has_any_embeds && !has_any_wounds)
+					// M13 EDIT ADDITION START - QUARRYMED - Include otherwise healthy limbs that have an active infection
+					var/has_infection = (scanpower >= SCANPOWER_ADVANCED) && !isnull(limb.GetComponent(/datum/component/med_infection))
+					// M13 ADDITION END
+					if(!is_damaged && (zone != BODY_ZONE_CHEST || (tox_loss <= 0 && oxy_loss <= 0)) && !has_any_embeds && !has_any_wounds && !has_infection) // M13 EDIT CHANGE - QUARRYMED - ORIGINAL: if(!is_damaged && (zone != BODY_ZONE_CHEST || (tox_loss <= 0 && oxy_loss <= 0)) && !has_any_embeds && !has_any_wounds)
 						continue
 					dmgreport += "<tr>"
 					dmgreport += "<td><font color='#cc3333'>[capitalize((limb.bodytype & BODYTYPE_ROBOTIC) ? limb.name : limb.plaintext_zone)]:</font></td>"
@@ -294,12 +300,24 @@
 					if(has_any_wounds)
 						for(var/datum/wound/wound as anything in limb.wounds)
 							dmgreport += "<tr><td colspan=6><span class='alert ml-2'>&rdsh; Physical trauma: [conditional_tooltip("[wound.name] ([wound.severity_text()])", wound.treat_text_short, tochat)]</span></td></tr>"
+					// M13 EDIT ADDITION START - QUARRYMED - Derived non-nominal limb layer readout
+					if(scanpower >= SCANPOWER_ADVANCED)
+						var/layer_line = limb.get_quarrymed_limb_layers_line()
+						if(layer_line)
+							dmgreport += "<tr><td colspan=6><span class='info ml-2'>&rdsh; Layer integrity: [layer_line]</span></td></tr>"
+					// M13 ADDITION END
 
 			dmgreport += "</table></font>"
 			render_list += dmgreport // tables do not need extra linebreak
 
 	if(ishuman(target))
 		var/mob/living/carbon/human/humantarget = target
+		// M13 EDIT ADDITION START - QUARRYMED - Physiology vitals readout
+		if(scanpower >= SCANPOWER_ADVANCED)
+			var/datum/component/physiology/physio = humantarget.ensure_med_physiology()
+			if(physio)
+				render_list += physio.get_healthscan()
+		// M13 ADDITION END
 		// Organ damage, missing organs
 		var/render = FALSE
 		var/toReport = "<span class='info ml-1'>Organ status:</span>\

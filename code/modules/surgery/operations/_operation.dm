@@ -1169,6 +1169,16 @@ GLOBAL_DATUM_INIT(operations, /datum/operation_holder, new)
 
 	SEND_SIGNAL(surgeon, COMSIG_ATOM_SURGERY_SUCCESS, src, operating_on, tool)
 	play_operation_sound(operating_on, surgeon, tool, success_sound)
+	// M13 EDIT ADDITION START - QUARRYMED - Latex/nitrile gloves guarantee sterile surgery
+	if(isbodypart(operating_on) && ishuman(surgeon))
+		var/obj/item/bodypart/operated_limb = operating_on
+		var/mob/living/carbon/human/human_surgeon = surgeon
+		if(ishuman(operated_limb.owner) && !istype(human_surgeon.gloves, /obj/item/clothing/gloves/latex))
+			var/mob/living/carbon/human/human_patient = operated_limb.owner
+			if(human_patient.is_med_rework_bio() && prob(35))
+				operated_limb.ensure_med_infection(10, 0.08)
+				to_chat(human_surgeon, span_warning("Operating without sterile latex gloves contaminates [human_patient]'s [operated_limb.plaintext_zone]!"))
+	// M13 ADDITION END
 	on_success(operating_on, surgeon, tool, operation_args)
 
 /**
