@@ -64,6 +64,3 @@
 #define COMSIG_MED_PHYSIOLOGY_UPDATED "med_physiology_updated"
 #define COMSIG_MED_HEMOTHORAX_CHANGED "med_hemothorax_changed"
 #define COMSIG_MED_INFECTION_CHANGED "med_infection_changed"
-
-#define TRAIT_QUARRYMED_MISSING_JAW "quarrymed_missing_jaw"
-#define TRAIT_QUARRYMED_MISSING_EYE "quarrymed_missing_eye"

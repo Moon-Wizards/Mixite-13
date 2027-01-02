@@ -10032,6 +10032,7 @@
 #include "modular_zmixite\modules\accessories\code\markings\lizard.dm"
 #include "modular_zmixite\modules\accessories\code\markings\mammal_ears.dm"
 #include "modular_zmixite\modules\accessories\code\robotic_styles\robotic_styles.dm"
+#include "modular_zmixite\modules\admin\code\vv_apply_wound.dm"
 #include "modular_zmixite\modules\admin\code\smites\plush.dm"
 #include "modular_zmixite\modules\aesthetics\code\flags.dm"
 #include "modular_zmixite\modules\ai_lawsets\code\AI_modules.dm"

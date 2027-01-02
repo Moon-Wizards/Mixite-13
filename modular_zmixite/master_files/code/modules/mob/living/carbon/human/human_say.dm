@@ -18,7 +18,7 @@
 		message_mods[SAY_MOD_VERB] = "wheezes"
 
 	var/obj/item/bodypart/head/head = get_bodypart(BODY_ZONE_HEAD)
-	if(istype(head) && HAS_TRAIT(head, TRAIT_QUARRYMED_MISSING_JAW) && message && message[1] != "*")
+	if(istype(head) && (locate(/datum/wound/disfigurement/missing_jaw) in head.wounds) && message && message[1] != "*")
 		var/static/regex/jawless_lower = new("\[bpmfvtdnlrsz]+", "g")
 		var/static/regex/jawless_upper = new("\[BPMFVTDNLRSZ]+", "g")
 		message = jawless_lower.Replace(message, "uh")

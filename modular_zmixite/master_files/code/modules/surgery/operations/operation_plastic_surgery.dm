@@ -1,10 +1,10 @@
 /datum/surgery_operation/limb/plastic_surgery/pre_preop(obj/item/bodypart/limb, mob/living/surgeon, obj/item/tool, list/operation_args)
-	if(limb?.has_quarrymed_disfigurement())
+	if(istype(limb, /obj/item/bodypart/head) && (locate(/datum/wound/disfigurement) in limb.wounds))
 		return TRUE
 	return ..()
 
 /datum/surgery_operation/limb/plastic_surgery/on_success(obj/item/bodypart/head/limb, mob/living/surgeon, obj/item/tool, list/operation_args)
-	if(istype(limb) && limb.has_quarrymed_disfigurement())
+	if(istype(limb) && (locate(/datum/wound/disfigurement) in limb.wounds))
 		for(var/datum/wound/disfigurement/wound in limb.wounds)
 			wound.remove_wound()
 		display_results(

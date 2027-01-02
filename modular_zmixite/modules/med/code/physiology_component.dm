@@ -38,9 +38,10 @@
 	RegisterSignal(parent, COMSIG_LIVING_LIFE, PROC_REF(on_life))
 	RegisterSignal(parent, COMSIG_LIVING_DEATH, PROC_REF(on_death))
 	RegisterSignal(parent, COMSIG_LIVING_REVIVE, PROC_REF(on_revive))
+	RegisterSignal(parent, COMSIG_CARBON_LIMB_DAMAGED, PROC_REF(on_limb_damaged))
 
 /datum/component/physiology/Destroy(force)
-	UnregisterSignal(parent, list(COMSIG_LIVING_LIFE, COMSIG_LIVING_DEATH, COMSIG_LIVING_REVIVE))
+	UnregisterSignal(parent, list(COMSIG_LIVING_LIFE, COMSIG_LIVING_DEATH, COMSIG_LIVING_REVIVE, COMSIG_CARBON_LIMB_DAMAGED))
 	return ..()
 
 /// Returns if this human mob is eligible for biological physiology.
@@ -74,6 +75,19 @@
 	blood_pressure = 0
 	respiration_rate = 0
 	spo2 = 0
+
+/// Triggers a missing lower jaw wound on severe single-hit head brute trauma.
+/datum/component/physiology/proc/on_limb_damaged(mob/living/carbon/victim, obj/item/bodypart/limb, brute, burn)
+	SIGNAL_HANDLER
+	if(limb.body_zone != BODY_ZONE_HEAD || brute < 25)
+		return
+	if(locate(/datum/wound/disfigurement/missing_jaw) in limb.wounds)
+		return
+	var/chance = min(5 + ((brute - 25) * 0.6), 30)
+	if(!prob(chance))
+		return
+	var/datum/wound/disfigurement/missing_jaw/jaw_wound = new()
+	jaw_wound.apply_wound(limb, wound_source = "severe head trauma")
 
 /// Resets physiology values back to nominal baselines on rejuvenation.
 /datum/component/physiology/proc/on_revive(mob/living/living_parent, full_heal_flags)
@@ -358,10 +372,8 @@
 
 	var/obj/item/bodypart/head/head = human_parent.get_bodypart(BODY_ZONE_HEAD)
 	if(istype(head))
-		if(HAS_TRAIT(head, TRAIT_QUARRYMED_MISSING_JAW))
+		if(locate(/datum/wound/disfigurement/missing_jaw) in head.wounds)
 			lines += span_userdanger("Your lower jaw is missing, making speech and eating painful.")
-		if(HAS_TRAIT(head, TRAIT_QUARRYMED_MISSING_EYE))
-			lines += span_warning("Vision is missing on one side of your face.")
 
 	for(var/zone in human_parent.get_all_limbs())
 		var/obj/item/bodypart/limb = human_parent.get_bodypart(zone)

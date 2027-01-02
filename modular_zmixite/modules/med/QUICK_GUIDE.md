@@ -6,7 +6,7 @@
 
 Bullshit that QuarryMed changes lives right inside your **Advanced Health Analyzer** (or better, basic scanners won't show this shit) and your **self-inspect** box. Start looking at what the patient's body is actually doing:
 
-- **Heart rate & Blood pressure:** Bleeding out? Pressure tanks, heart races. High pressure? Don't shove more stimulants into them unless you enjoy gambling.
+- **Heart rate & Blood pressure:** Bleeding out? Pressure tanks, heart races. High heart rate (145+ BPM) drains stamina, and 175+ starts fucking up the heart and oxygen. High pressure? Don't shove more stimulants into them unless you enjoy gambling.
 - **Oxygen saturation & Respiration rate:** Dropping fast? Check for a **hemothorax**, **pulmonary embolism**, **opiate overdose**, or **asthma attack**.
 - **Blood viscosity:** Above 1.9x? Congratulations, you just bought a one-way ticket to **Pulmonary Embolism**.
 - **Opiate load:** Past 60, their heart and lungs slow down. Past 80, it's **overdose risk** and they stop breathing right.
@@ -49,7 +49,7 @@ You have actual vitals-management drugs now instead of just "green pill fix all"
 - **Sodium Nitroprusside:** Lowers vascular tone and **blood pressure** (for hypertensive patients).
 - **Epinephrine / Atropine:** Nudge vascular tone and blood pressure upward as usual.
 
-Additionally you have to deal with **Gut Sickness** (specifically metabolic/dosing strain) now. Stacking more than 2 medicines or slamming big doses builds **gut sickness**. Past 30% it tanks **immunity**, past 40% it drains **stamina**, and past 60% they start **puking up** the stomach chems you just shoved down their throat. Clear it with **multiver**, **saline-glucose**, or **milk**.
+Additionally you have to deal with **Gut Sickness** (specifically metabolic/dosing strain) now. Stacking more than 4 medicines or slamming over 35u at once (excluding **multiver**, **saline-glucose**, and **cryoxadone**) builds **gut sickness**. Past 30% it tanks **immunity**, past 40% it drains **stamina**, and past 60% they start **puking up** the stomach chems you just shoved down their throat. Clear it with **multiver**, **saline-glucose**, or **milk**.
 
 *Recipes (each yields 3u):*
 - **Vasopressin** (easy): 1 epinephrine + 1 salt water + 1 oxygen.
@@ -68,7 +68,7 @@ Out of **chlorhexidine wipes** because someone dropped the whole box on the floo
 
 Need proper gear? **NanoMed Plus** stocks **chest drain kits** (2) and **boxes of chlorhexidine wipes** (2). Still running dry? Bug Cargo (or order it yourself) for the **Trauma & Sterilization Crate** (3 of each).
 
-Oh, and if someone's got a **missing lower jaw** (slurs, drops masks, can't feed themselves) or a **missing eye** (half-blind), drag their ass to the OR for **plastic surgery**.
+Oh, and if someone takes a nasty enough hit to the head (25+ brute) and loses their **lower jaw** (slurs, drops and blocks masks, can't feed themselves), drag their ass to the OR for **plastic surgery**.
 
 # Final Words
 
