@@ -98,6 +98,10 @@
 		heart_rate = 0
 		blood_pressure = 0
 		respiration_rate = 0
+		if(immunity > MED_IMMUNITY_MIN && !human_parent.has_reagent(/datum/reagent/toxin/formaldehyde, needs_metabolizing = FALSE))
+			immunity = round(max(immunity - (2.5 * seconds_per_tick), MED_IMMUNITY_MIN), 0.1)
+
+		SEND_SIGNAL(human_parent, COMSIG_MED_PHYSIOLOGY_UPDATED, src)
 		return
 
 	if(warning_cooldown > 0)
@@ -213,7 +217,17 @@
 		target_immunity -= gut_sickness * 0.3
 	immunity = round(clamp(immunity + ((target_immunity - immunity) * 0.02 * dt), MED_IMMUNITY_MIN, MED_IMMUNITY_MAX), 0.1)
 
-	if(gut_sickness > MED_GUT_SICKNESS_MIN)
+	var/med_count = 0
+	var/total_med_vol = 0
+	for(var/datum/reagent/medicine/med in human_parent.reagents?.reagent_list)
+		if(istype(med, /datum/reagent/medicine/c2/multiver) || istype(med, /datum/reagent/medicine/salglu_solution) || istype(med, /datum/reagent/medicine/cryoxadone))
+			continue
+		med_count += 1
+		total_med_vol += med.volume
+	var/gut_gain = (max(0, total_med_vol - 35) * 0.04) + (max(0, med_count - 4) * 0.35)
+	if(gut_gain > 0)
+		adjust_gut_sickness(gut_gain * dt)
+	else if(gut_sickness > MED_GUT_SICKNESS_MIN)
 		gut_sickness = max(gut_sickness - (0.12 * dt), MED_GUT_SICKNESS_MIN)
 
 /// Applies physiological consequences when vitals cross configured thresholds.
@@ -227,6 +241,14 @@
 
 	if(blood_pressure >= MED_BP_HYPERTENSION_CRIT)
 		maybe_warn(human_parent, span_userdanger("Your pulse hammers painfully behind your eyes!"), 20)
+
+	if(heart_rate >= 175)
+		human_parent.adjust_organ_loss(ORGAN_SLOT_HEART, 0.2 * dt)
+		human_parent.adjust_oxy_loss(0.4 * dt)
+		maybe_warn(human_parent, span_userdanger("Your heart slams painfully against your ribs, struggling to keep pace!"), 16)
+	else if(heart_rate >= 145)
+		human_parent.adjust_stamina_loss(0.8 * dt)
+		maybe_warn(human_parent, span_warning("Your chest pounds hard from your racing pulse."), 22)
 
 	if(gut_sickness >= 40)
 		human_parent.adjust_stamina_loss(0.8 * dt)

@@ -9,6 +9,14 @@
 	var/datum/component/physiology/physio = human_mob.ensure_med_physiology()
 	physio?.adjust_opiate_load(1.6 * seconds_per_tick * metabolization_ratio)
 
+/datum/reagent/medicine/lidocaine/on_mob_life(mob/living/carbon/affected_mob, seconds_per_tick, metabolization_ratio)
+	. = ..()
+	if(!ishuman(affected_mob))
+		return
+	var/mob/living/carbon/human/human_mob = affected_mob
+	var/datum/component/physiology/physio = human_mob.ensure_med_physiology()
+	physio?.adjust_opiate_load(1.3 * seconds_per_tick * metabolization_ratio)
+
 /datum/reagent/medicine/coagulant/on_mob_life(mob/living/carbon/affected_mob, seconds_per_tick, metabolization_ratio)
 	. = ..()
 	if(!ishuman(affected_mob))
@@ -89,27 +97,6 @@
 	var/datum/component/physiology/physio = human_mob.ensure_med_physiology()
 	physio?.adjust_opiate_load(4.5 * seconds_per_tick * metabolization_ratio)
 
-/datum/reagent/medicine/on_mob_life(mob/living/carbon/affected_mob, seconds_per_tick, metabolization_ratio)
-	. = ..()
-	if(!ishuman(affected_mob))
-		return
-	if(istype(src, /datum/reagent/medicine/c2/multiver) || istype(src, /datum/reagent/medicine/salglu_solution))
-		return
-	var/mob/living/carbon/human/human_mob = affected_mob
-	var/datum/component/physiology/physio = human_mob.ensure_med_physiology()
-	if(!physio)
-		return
-	var/med_count = 0
-	for(var/datum/reagent/medicine/med in human_mob.reagents.reagent_list)
-		if(!istype(med, /datum/reagent/medicine/c2/multiver) && !istype(med, /datum/reagent/medicine/salglu_solution))
-			med_count += 1
-	var/dose_gain = 0.12
-	if(volume > 10)
-		dose_gain += (volume - 10) * 0.04
-	if(med_count > 2)
-		dose_gain += (med_count - 2) * 0.2
-	physio.adjust_gut_sickness(dose_gain * seconds_per_tick * metabolization_ratio)
-
 /datum/reagent/medicine/c2/multiver/on_mob_life(mob/living/carbon/affected_mob, seconds_per_tick, metabolization_ratio)
 	. = ..()
 	if(!ishuman(affected_mob))
@@ -133,3 +120,17 @@
 	var/mob/living/carbon/human/human_mob = affected_mob
 	var/datum/component/physiology/physio = human_mob.ensure_med_physiology()
 	physio?.adjust_gut_sickness(-1.0 * seconds_per_tick * metabolization_ratio)
+
+/datum/reagent/medicine/cryoxadone/on_mob_life(mob/living/carbon/affected_mob, seconds_per_tick, metabolization_ratio)
+	. = ..()
+	if(!ishuman(affected_mob) || affected_mob.bodytemperature >= T0C)
+		return
+	var/mob/living/carbon/human/human_mob = affected_mob
+	if(!human_mob.is_med_rework_bio())
+		return
+	for(var/obj/item/bodypart/limb as anything in human_mob.bodyparts)
+		var/datum/component/med_infection/infection = limb.GetComponent(/datum/component/med_infection)
+		if(!infection)
+			continue
+		infection.adjust_level(-3.5 * seconds_per_tick * metabolization_ratio)
+		infection.add_sanitization(3 * seconds_per_tick * metabolization_ratio)

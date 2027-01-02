@@ -74,7 +74,7 @@
 /datum/component/med_infection/proc/on_physiology_updated(mob/living/carbon/human/owner, datum/component/physiology/physio)
 	SIGNAL_HANDLER
 	var/obj/item/bodypart/limb = parent
-	if(!istype(limb) || limb.owner != owner || owner.stat == DEAD)
+	if(!istype(limb) || limb.owner != owner)
 		return
 
 	var/dt = MED_PHYSIO_SLOW_TICK_INTERVAL
@@ -100,10 +100,28 @@
 		var/immunity_mult = clamp(1.5 - (immunity_ratio * 0.65), 0.35, 1.8)
 		adjust_level(effective_rate * immunity_mult * dt)
 
+	if(level >= 30)
+		owner.adjust_stamina_loss(0.8 * dt)
+		if(prob(8) && owner.stat == STABLE && !IS_UNCONSCIOUS(owner))
+			to_chat(owner, span_warning("Your infected [limb.plaintext_zone] aches warmly."))
 	if(level >= 50)
-		owner.adjust_tox_loss(0.08 * dt)
-	if(level >= 80)
-		owner.adjust_tox_loss(0.16 * dt)
+		owner.adjust_tox_loss(0.45 * dt)
+		owner.adjust_stamina_loss(1.4 * dt)
+		limb.receive_damage(brute = 0.25 * dt)
+		if(owner.bodytemperature < (T0C + 40))
+			owner.bodytemperature = min(owner.bodytemperature + (0.3 * dt), T0C + 40)
+	if(level >= 75)
+		owner.adjust_tox_loss(0.95 * dt)
+		limb.receive_damage(brute = 0.55 * dt)
+		if(prob(10) && owner.stat == STABLE && !IS_UNCONSCIOUS(owner))
+			to_chat(owner, span_userdanger("Feverish pain shoots through your festering [limb.plaintext_zone]!"))
+
+	if(limb.body_zone == BODY_ZONE_CHEST && level >= 30)
+		var/organ_dmg = (level >= 60 ? 0.35 : 0.15) * dt
+		for(var/slot in list(ORGAN_SLOT_HEART, ORGAN_SLOT_LUNGS, ORGAN_SLOT_LIVER, ORGAN_SLOT_STOMACH))
+			var/obj/item/organ/chest_organ = owner.get_organ_slot(slot)
+			if(chest_organ && !(chest_organ.organ_flags & ORGAN_ROBOTIC))
+				chest_organ.apply_organ_damage(organ_dmg)
 
 	spread_accumulator += dt
 	if(level >= MED_INFECTION_SPREAD_THRESHOLD && immunity_ratio < 1.1 && spread_accumulator >= 12)
