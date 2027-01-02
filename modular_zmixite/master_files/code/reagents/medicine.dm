@@ -134,3 +134,12 @@
 			continue
 		infection.adjust_level(-3.5 * seconds_per_tick * metabolization_ratio)
 		infection.add_sanitization(3 * seconds_per_tick * metabolization_ratio)
+
+/datum/reagent/medicine/spaceacillin/on_mob_life(mob/living/carbon/affected_mob, seconds_per_tick, metabolization_ratio)
+	. = ..()
+	if(!ishuman(affected_mob))
+		return
+	var/mob/living/carbon/human/human_mob = affected_mob
+	var/datum/component/physiology/physio = human_mob.ensure_med_physiology()
+	var/boost = human_mob.IsSleeping() ? 0.6 : 0.35
+	physio?.adjust_immunity(boost * seconds_per_tick * metabolization_ratio)
